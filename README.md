@@ -1,0 +1,52 @@
+# Assistant EFT
+
+Petit site en français pour progresser dans les quêtes d'Escape from Tarkov : il dit quoi faire au prochain raid, suit ta progression et te localise sur la carte à partir de tes captures d'écran.
+
+Adresse : https://alkyzer.github.io/eft-assistant/
+
+## Utilisation
+
+- **Prochain raid** : propose la carte et les objectifs les plus rentables selon tes quêtes en cours.
+- **Carte** : carte interactive avec les sorties ; affiche ta position après « Me localiser ».
+- **Quêtes** : liste filtrable. Cocher « Terminée » coche aussi les prérequis ; « Annuler » retire les quêtes qui en dépendent.
+- **À garder (FIR)** : objets à garder « trouvés en raid » pour les quêtes restantes.
+- **Réglages** : niveau, faction, mode PvP/PvE, et transfert de ta progression vers un autre appareil par code (copier le code ici, le coller là-bas).
+
+La progression est stockée dans le navigateur (localStorage), rien n'est envoyé nulle part.
+
+## Me localiser
+
+1. En jeu, au spawn, appuie sur **Impr. écran** (touche de capture par défaut).
+2. Sur PC, dans Chrome ou Edge, clique sur « Me localiser » et choisis le dossier `Documents\Escape from Tarkov\Screenshots`. Le navigateur peut redemander l'autorisation une fois par session.
+3. Seuls les **noms** des fichiers sont lus (ils contiennent la position) ; rien d'autre du jeu n'est lu.
+
+Autres navigateurs ou téléphone : dépose une capture d'écran sur la page ou colle son nom de fichier.
+
+## Données
+
+Les quêtes viennent de l'API tarkov.dev en direct, mises en cache 6 h, avec repli hors ligne sur le dernier cache. Ajoute `?demo` à l'adresse pour un mode démo avec des données embarquées.
+
+## Développement
+
+Site statique sans build.
+
+- Tests : `npm test`
+- Local : `python3 -m http.server` puis http://localhost:8000
+- Fichiers :
+  - `index.html`, `styles.css` : page et styles
+  - `js/app.js` : coquille, routage par hash, contexte des vues
+  - `js/api.js` : récupération et cache des données tarkov.dev
+  - `js/quests.js` : logique des quêtes (prérequis, disponibilité)
+  - `js/progress.js` : progression, réglages, export/import par code
+  - `js/geo.js`, `js/screenshot.js`, `js/locator.js` : géométrie, lecture des noms de captures, localisation
+  - `js/dom.js`, `js/lifecycle.js` : utilitaires DOM et cycle de vie des vues
+  - `js/views/` : raid, carte, quêtes, FIR, réglages
+  - `data/` : cartes et jeu de données de démo
+  - `tests/` : tests `node --test`
+- Déploiement : push sur `main` ; GitHub Pages sert la racine de la branche.
+
+## Crédits
+
+Données et cartes : [tarkov.dev](https://tarkov.dev) — cartes SVG par Shebuka et contributeurs ([the-hideout/tarkov-dev-svg-maps](https://github.com/the-hideout/tarkov-dev-svg-maps)).
+
+Escape from Tarkov est une marque de Battlestate Games. Ce site est non officiel.
