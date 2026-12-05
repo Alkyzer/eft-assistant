@@ -1,0 +1,75 @@
+{
+ "_note": "Live json.tarkov.dev excerpt (regular/maps, maps_fr, items_fr) captured 2026-12-05 for Customs, trimmed: 3 of 37 locks, 2 of 4 transits, 2 of 4 bosses, 3 of 5 hazards. Shapes are verbatim.",
+ "customs": {
+  "id": "56f40101d2720b2a4d8b45d6",
+  "normalizedName": "customs",
+  "name": "56f40101d2720b2a4d8b45d6 Name",
+  "locks": [
+   {"id": "9ef15ff05d0b7c943f2f03b8a2e3c319dca93a88", "lockType": "door", "key": "5913915886f774123603c392", "needsPower": false, "position": {"x": 577.73, "y": 0.79, "z": 4.09}},
+   {"id": "5d6626be5ed1474ccff1dfabd746e0e03fb020d3", "lockType": "door", "key": "6aa2f73005eae7bedb0ad83e", "needsPower": false, "position": {"x": 356.05, "y": 2.34, "z": -14.57}},
+   {"id": "8b68bf6e01d68b1fce6639f63adca597c2cbfecd", "lockType": "trunk", "key": "5937ee6486f77408994ba448", "needsPower": false, "position": {"x": 101.82, "y": 3.45, "z": -5.55}}
+  ],
+  "transits": [
+   {"id": "9", "description": "tr_customs_reserve_DESC", "map": "5704e5fad2720bc05b8b4567", "position": {"x": 650.64, "y": 1.59, "z": 124.94}},
+   {"id": "10", "description": "tr_customs_factory_DESC", "map": "55f2d3fd4bdc2d5f408b4567", "position": {"x": 354.31, "y": 2.31, "z": -190.1}}
+  ],
+  "bosses": [
+   {"spawnChance": 0.6, "spawnLocations": [
+     {"name": "ZoneDormitory", "chance": 0.33, "spawnKey": "ZoneDormitory", "positions": []},
+     {"name": "ZoneGasStation", "chance": 0.33, "spawnKey": "ZoneGasStation", "positions": []},
+     {"name": "ZoneScavBase", "chance": 0.33, "spawnKey": "ZoneScavBase", "positions": [{"x": 125.176292, "y": 1.32224035, "z": -146.1392}, {"x": 103.16629, "y": 1.21224034, "z": -114.619217}]}
+    ],
+    "escorts": [{"amount": [{"chance": 0.25, "count": 2}, {"chance": 0.25, "count": 3}, {"chance": 0.5, "count": 4}], "mob": "followerBully"}],
+    "supports": [], "spawnTime": -1, "spawnTimeRandom": false, "spawnTrigger": null, "mob": "bossBully"},
+   {"spawnChance": 0.25, "spawnLocations": [], "escorts": [], "supports": [], "spawnTime": 900, "spawnTimeRandom": false, "spawnTrigger": null, "mob": "bossPartisan"}
+  ],
+  "hazards": [
+   {"id": "88799448229f18bcfeed646acf9ff6e5770b9440", "hazardType": "minefield", "name": "DamageType_Landmine", "position": {"x": 51.1, "y": -8.6, "z": 187.3}},
+   {"id": "b6679735b72fc64edf37b1bad4016f1a3307cc2f", "hazardType": "minefield", "name": "DamageType_Landmine", "position": {"x": -17.77, "y": -8.6, "z": 247.47}},
+   {"id": "b3537b8fbe79ff55f31157b0abde3d8199c6ed88", "hazardType": "sniper", "name": "ScavRole/Marksman", "position": {"x": 139.31, "y": 10.48, "z": -247.53}}
+  ],
+  "switches": [
+   {"id": "ae4bdfc1fc5b30100701158b56ae4d20840e0550", "name": "switch_custom_DesignStuff_00034_reserve_electric_switcher_lever", "door": null, "switchType": "Open", "activatedBy": false, "activates": [], "position": {"x": 352.230316, "y": 2.61458874, "z": -40.8052826}}
+  ],
+  "stationaryWeapons": [
+   {"stationaryWeapon": "5cdeb229d7f00c000e7ce174", "position": {"x": 188.57, "y": 8.49, "z": -111.26}},
+   {"stationaryWeapon": "5d52cc5ba4b9367408500062", "position": {"x": 192.51, "y": 8.6, "z": -100.2}}
+  ],
+  "btrStops": []
+ },
+ "mobs": {
+  "bossBully": {"id": "bossBully", "name": "bossBully", "normalizedName": "reshala"},
+  "followerBully": {"id": "followerBully", "name": "followerBully", "normalizedName": "reshala-guard"},
+  "bossPartisan": {"id": "bossPartisan", "name": "bossPartisan", "normalizedName": "partisan"}
+ },
+ "stationaryWeaponsDict": {
+  "5cdeb229d7f00c000e7ce174": {"id": "5cdeb229d7f00c000e7ce174", "name": "5cdeb229d7f00c000e7ce174 Name", "shortName": "5cdeb229d7f00c000e7ce174 ShortName"},
+  "5d52cc5ba4b9367408500062": {"id": "5d52cc5ba4b9367408500062", "name": "5d52cc5ba4b9367408500062 Name", "shortName": "5d52cc5ba4b9367408500062 ShortName"}
+ },
+ "maps_fr": {
+  "56f40101d2720b2a4d8b45d6 Name": "Douanes",
+  "tr_customs_reserve_DESC": "Transit vers la base militaire",
+  "tr_customs_factory_DESC": "Transit vers l'usine",
+  "ZoneDormitory": "Dortoirs",
+  "ZoneGasStation": "Nouvelle station-service",
+  "ZoneScavBase": "Forteresse",
+  "followerBully": "Garde de Reshala",
+  "bossBully": "Reshala",
+  "bossPartisan": "Partisan",
+  "DamageType_Landmine": "Mine terrestre",
+  "ScavRole/Marksman": "Sniper",
+  "switch_custom_DesignStuff_00034_reserve_electric_switcher_lever": "Interrupteur d'alimentation ZB-013",
+  "5cdeb229d7f00c000e7ce174 Name": "Mitrailleuse NSV \"Utyos\" 12,7 x 108 mm",
+  "5cdeb229d7f00c000e7ce174 ShortName": "NSV \"Utyos\"",
+  "5d52cc5ba4b9367408500062 Name": "Lance-grenades automatique AGS-30 30 x 29 mm",
+  "5d52cc5ba4b9367408500062 ShortName": "AGS-30"
+ },
+ "items_fr": {
+  "5913915886f774123603c392 Name": "Clé du poste de contrôle militaire des douanes",
+  "5913915886f774123603c392 ShortName": "Poste contrôle",
+  "6aa2f73005eae7bedb0ad83e Name": "Security post key",
+  "6aa2f73005eae7bedb0ad83e ShortName": "Security",
+  "5937ee6486f77408994ba448 Name": "Clé des engins de chantier",
+  "5937ee6486f77408994ba448 ShortName": "Engins"
+ }
+}
