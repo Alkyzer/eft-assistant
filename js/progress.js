@@ -2,18 +2,35 @@ const KEY = 'eft-assistant:v1';
 const PREFIX = 'EFT1:';
 
 export function defaultProgress() {
-  return { completed: [], settings: { level: 1, faction: 'USEC', gameMode: 'regular' } };
+  return { completed: [], story: [], settings: { level: 1, faction: 'USEC', gameMode: 'regular', loyalty: {} } };
+}
+
+export const MIN_LOYALTY = 1;
+export const MAX_LOYALTY = 4;
+
+/** Niveaux de fidélité par marchand (clé : id, à défaut nom) : entiers 1–4, le reste est ignoré. */
+function normalizeLoyalty(raw) {
+  const out = {};
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+  for (const [k, v] of Object.entries(raw)) {
+    if (typeof v !== 'number' || !Number.isFinite(v)) continue;
+    out[k] = Math.min(MAX_LOYALTY, Math.max(MIN_LOYALTY, Math.round(v)));
+  }
+  return out;
 }
 
 function normalize(raw) {
   const d = defaultProgress();
   const s = raw.settings && typeof raw.settings === 'object' ? raw.settings : {};
+  // `story` et `settings.loyalty` sont absents des sauvegardes et codes v1 : valeurs par défaut.
   return {
     completed: raw.completed.filter(x => typeof x === 'string'),
+    story: Array.isArray(raw.story) ? raw.story.filter(x => typeof x === 'string') : [],
     settings: {
       level: Number.isFinite(s.level) ? s.level : d.settings.level,
       faction: s.faction === 'BEAR' || s.faction === 'USEC' ? s.faction : d.settings.faction,
       gameMode: s.gameMode === 'pve' || s.gameMode === 'regular' ? s.gameMode : d.settings.gameMode,
+      loyalty: normalizeLoyalty(s.loyalty),
     },
   };
 }

@@ -4,9 +4,9 @@
  *
  * Chaque vue exporte `render(root, ctx)` avec :
  *   ctx = {
- *     data,          // { tasks, maps, fetchedAt, stale, partial?, demo? }
+ *     data,          // { tasks, maps, fetchedAt, stale, partial?, demo? } — corrections communautaires appliquées
  *     tasksById,     // Map id → quête
- *     progress,      // { completed, settings: { level, faction, gameMode } }
+ *     progress,      // { completed, story, settings: { level, faction, gameMode, loyalty } }
  *     params,        // état non stocké dans le hash, ex. { map: 'customs' }
  *     demo,          // true si ?demo
  *     setProgress(p),// enregistre, recharge les données si gameMode change, re-rend la vue
@@ -25,6 +25,7 @@
  */
 import { loadProgress, saveProgress } from './progress.js';
 import { loadData, sanitizeData } from './api.js';
+import { applyOverlay, isNewerOverlay, loadRemoteOverlay, loadVendoredOverlay } from './overlay.js';
 import { dataLabel } from './dom.js';
 import { createViewHost } from './lifecycle.js';
 import { initLocator, setOpenMap, submitName } from './locator.js';
@@ -48,6 +49,8 @@ const storage = DEMO ? demoStorage : globalThis.localStorage;
 
 const $ = id => document.getElementById(id);
 const state = {
+  raw: null,       // données telles que chargées (avant corrections communautaires)
+  overlay: null,   // corrections communautaires en vigueur (copie embarquée, puis en ligne si plus récente)
   data: null,
   tasksById: new Map(),
   mapNames: new Map(),
@@ -56,12 +59,42 @@ const state = {
 };
 const host = createViewHost($('view'));
 
-async function fetchData(gameMode) {
+async function fetchRaw(gameMode) {
   if (!DEMO) return loadData({ gameMode });
   const res = await fetch('data/demo.json');
   if (!res.ok) throw new Error('API injoignable');
   const { tasks, maps } = sanitizeData(await res.json());
   return { tasks, maps, fetchedAt: Date.now(), stale: false, demo: true };
+}
+
+// Copie embarquée des corrections : chargée une fois, en parallèle des données ; un échec
+// ne bloque jamais l'appli (données sans corrections).
+let vendored;
+const vendoredOverlay = () => (vendored ||= loadVendoredOverlay().catch(err => {
+  console.warn('Corrections communautaires indisponibles :', err?.message || err);
+  return null;
+}));
+
+/** Données brutes (API, JSON, cache ou démo) + corrections : le cache garde les données brutes. */
+async function fetchData(gameMode) {
+  const [raw, overlay] = await Promise.all([fetchRaw(gameMode), vendoredOverlay()]);
+  if (isNewerOverlay(overlay, state.overlay)) state.overlay = overlay;
+  return raw;
+}
+
+function setRaw(raw) {
+  state.raw = raw;
+  setData(applyOverlay(raw, state.overlay, { gameMode: state.progress.settings.gameMode }));
+}
+
+/** Version en ligne des corrections, après le premier affichage ; ré-appliquée si plus récente. */
+function refreshOverlay() {
+  if (DEMO) return; // la démo reste hors ligne
+  loadRemoteOverlay().then(o => {
+    if (!isNewerOverlay(o, state.overlay)) return;
+    state.overlay = o;
+    if (state.raw) { setRaw(state.raw); render(); }
+  }).catch(() => { /* hors ligne : la copie embarquée suffit */ });
 }
 
 function setData(data) {
@@ -139,7 +172,7 @@ async function setProgress(p) {
   if (p.settings.gameMode !== prevMode) {
     show('loading');
     try {
-      setData(await fetchData(p.settings.gameMode));
+      setRaw(await fetchData(p.settings.gameMode));
     } catch {
       // Pas de données pour ce mode : on reste sur l'ancien plutôt que de bloquer l'appli.
       state.progress = { ...p, settings: { ...p.settings, gameMode: prevMode } };
@@ -154,7 +187,7 @@ async function setProgress(p) {
 async function boot() {
   show('loading');
   try {
-    setData(await fetchData(state.progress.settings.gameMode));
+    setRaw(await fetchData(state.progress.settings.gameMode));
   } catch {
     show('error');
     $('retry').focus();
@@ -162,6 +195,7 @@ async function boot() {
   }
   show('app');
   render();
+  refreshOverlay();
 }
 
 window.addEventListener('hashchange', () => {

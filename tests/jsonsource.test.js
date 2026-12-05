@@ -12,7 +12,7 @@ test('json: task French name and trader from traders_fr', () => {
   const d = conv();
   const t = task(d, '596a204686f774576d4c95de');
   assert.equal(t.name, 'Normes sanitaires - Partie 2');
-  assert.deepEqual(t.trader, { name: 'La Toubib' });
+  assert.deepEqual(t.trader, { id: '54cb57776803fa99248b456e', name: 'La Toubib' });
   assert.equal(task(d, '59c93e8e86f7742a406989c4').trader.name, 'Skier');
   assert.equal(t.minPlayerLevel, 8);
   assert.equal(t.factionName, 'Any');
@@ -30,7 +30,7 @@ test('json: requirements resolved (names, failed status, trader level)', () => {
     [{ task: { id: '597a0f5686f774273b74f676', name: 'Chimie - Partie 4' }, status: ['failed'] }]);
   assert.deepEqual(task(d, '597a0e5786f77426d66c0636').taskRequirements[0].status, ['complete', 'active']);
   assert.deepEqual(task(d, '597a0e5786f77426d66c0636').traderRequirements,
-    [{ trader: { name: 'Jaeger' }, requirementType: 'loyaltyLevel', value: 2 }]);
+    [{ trader: { id: '5c0647fdd443bc2504c2d371', name: 'Jaeger' }, requirementType: 'loyaltyLevel', compareMethod: '>=', value: 2 }]);
 });
 
 test('json: unknown required task becomes null and is dropped by sanitizeData', () => {
@@ -74,8 +74,8 @@ test('json: finish rewards (items, standing, offerUnlock) resolved', () => {
   const d = conv();
   const r = task(d, '5a68663e86f774501078f78a').finishRewards;
   assert.deepEqual(r.items[0], { count: 165000, item: { name: 'Roubles' } });
-  assert.deepEqual(r.offerUnlock, [{ trader: { name: 'La Toubib' }, level: 2, item: { name: 'Injecteur de stimulant régénérant Propital' } }]);
-  assert.deepEqual(task(d, '596a204686f774576d4c95de').finishRewards.traderStanding, [{ trader: { name: 'La Toubib' }, standing: 0.03 }]);
+  assert.deepEqual(r.offerUnlock, [{ trader: { id: '54cb57776803fa99248b456e', name: 'La Toubib' }, level: 2, item: { name: 'Injecteur de stimulant régénérant Propital' } }]);
+  assert.deepEqual(task(d, '596a204686f774576d4c95de').finishRewards.traderStanding, [{ trader: { id: '54cb57776803fa99248b456e', name: 'La Toubib' }, standing: 0.03 }]);
 });
 
 test('json: Customs map in French with extracts, switches and paid extract', () => {

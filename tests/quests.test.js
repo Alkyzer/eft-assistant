@@ -193,3 +193,24 @@ test('I3: null elements do not crash the quest logic', () => {
   assert.deepEqual(completeWithPrereqs('tb', prog(), ids).completed, ['tb']);
   assert.deepEqual(uncomplete('tb', prog({}, ['tb']), ids).completed, []);
 });
+
+test('traderList: one entry per trader (id, else name), from quest givers and trader requirements', async () => {
+  const { traderList, loyaltyOf } = await import('../js/quests.js');
+  const list = traderList([
+    { id: 'a', trader: { id: 'P', name: 'Prapor' }, traderRequirements: [{ trader: { id: 'T', name: 'La Toubib' }, requirementType: 'loyaltyLevel', value: 2 }] },
+    { id: 'b', trader: { id: 'P', name: 'Prapor' }, traderRequirements: [] },
+    { id: 'c', trader: { name: 'Le Mécano' } },
+    { id: 'd', trader: null },
+  ]);
+  assert.deepEqual(list, [{ key: 'T', name: 'La Toubib' }, { key: 'Le Mécano', name: 'Le Mécano' }, { key: 'P', name: 'Prapor' }]);
+  assert.equal(loyaltyOf({ settings: {} }, { id: 'P', name: 'Prapor' }), 1);
+  assert.equal(loyaltyOf({ settings: { loyalty: { P: 3 } } }, { id: 'P', name: 'Prapor' }), 3);
+  assert.equal(loyaltyOf({ settings: { loyalty: { Prapor: 2 } } }, { id: 'P', name: 'Prapor' }), 2);
+});
+
+test('GraphQL query asks for trader ids', async () => {
+  const { TASKS_QUERY } = await import('../js/api.js');
+  const q = TASKS_QUERY('regular').replace(/\s+/g, ' ');
+  assert.match(q, /trader \{ id name \} map/);
+  assert.match(q, /traderRequirements \{ trader \{ id name \} requirementType compareMethod value \}/);
+});

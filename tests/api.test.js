@@ -288,3 +288,15 @@ test('dataLabel mentions the JSON source', async () => {
   assert.equal(dataLabel({ fetchedAt: at, source: 'json' }), 'Données du 05/12 09:07 (source : tarkov.dev JSON)');
   assert.equal(dataLabel({ fetchedAt: at, source: 'graphql' }), 'Données du 05/12 09:07');
 });
+
+test('v1 cache without trader ids is refreshed even when fresh, and still used offline', async () => {
+  const old = JSON.stringify({ tasks: [{ id: 'c', name: 'c', trader: { name: 'Prapor' } }], maps: [], fetchedAt: NOW - 1000, gameMode: 'regular' });
+  const fetchFn = okFetch({ data: { tasks: [{ id: 'n', name: 'n', trader: { id: 'P', name: 'Prapor' } }], maps: [] } });
+  const r = await loadData({ gameMode: 'regular', fetchFn, storage: makeStorage({ [key('regular')]: old }), now: NOW });
+  assert.equal(fetchFn.calls.length, 1);
+  assert.equal(r.tasks[0].id, 'n');
+  const down = async () => { throw new TypeError('Failed to fetch'); };
+  const off = await loadData({ gameMode: 'regular', fetchFn: down, jsonLoader: down, storage: makeStorage({ [key('regular')]: old }), now: NOW });
+  assert.equal(off.tasks[0].id, 'c');
+  assert.equal(off.stale, true);
+});

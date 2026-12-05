@@ -1,13 +1,31 @@
-import { exportCode, importCode } from '../progress.js';
+import { exportCode, importCode, MIN_LOYALTY, MAX_LOYALTY } from '../progress.js';
+import { traderList, loyaltyOf } from '../quests.js';
 import { h } from '../dom.js';
 import { isWatchSupported } from '../screenshot.js';
 import { startWatch, getStatus, onStatus, statusText } from '../locator.js';
 
-function select(id, label, value, options, onchange) {
+function select(id, label, value, options, onchange, attrs = {}) {
   return h('div', { class: 'field' },
     h('label', { for: id }, label),
-    h('select', { id, 'data-focus-key': id, onchange: e => onchange(e.target.value), value },
+    h('select', { id, 'data-focus-key': id, ...attrs, onchange: e => onchange(e.target.value), value },
       options.map(([v, l]) => h('option', { value: v }, l))));
+}
+
+const LL_OPTIONS = Array.from({ length: MAX_LOYALTY - MIN_LOYALTY + 1 }, (_, i) => [String(MIN_LOYALTY + i), `LL ${MIN_LOYALTY + i}`]);
+
+/** Un sélecteur de niveau de fidélité (1–4) par marchand présent dans les données. */
+function loyaltySection(ctx, setSettings) {
+  const { progress } = ctx;
+  const traders = traderList(ctx.data?.tasks);
+  return h('section', { class: 'panel', 'aria-labelledby': 'set-loyalty' },
+    h('h2', { id: 'set-loyalty' }, 'Fidélité des marchands'),
+    h('p', { class: 'small muted' }, 'Niveau de fidélité (LL) atteint chez chaque marchand : les quêtes qui demandent plus sont bloquées.'),
+    traders.length
+      ? h('div', { class: 'll-grid' }, traders.map((t, i) => select(`set-ll-${i}`, t.name,
+        String(loyaltyOf(progress, { id: t.key, name: t.name })), LL_OPTIONS,
+        v => setSettings({ loyalty: { ...(progress.settings.loyalty || {}), [t.key]: Number(v) } }),
+        { 'data-trader': t.key })))
+      : h('p', { class: 'small muted' }, 'Aucun marchand dans les données.'));
 }
 
 export function render(root, ctx) {
@@ -81,6 +99,7 @@ export function render(root, ctx) {
         select('set-faction', 'Faction', s.faction, [['USEC', 'USEC'], ['BEAR', 'BEAR']], v => setSettings({ faction: v })),
         select('set-mode', 'Mode de jeu', s.gameMode, [['regular', 'PvP'], ['pve', 'PvE']], v => setSettings({ gameMode: v })),
         h('p', { class: 'small muted' }, ctx.dataLabel)),
+      loyaltySection(ctx, setSettings),
       h('section', { class: 'panel', 'aria-labelledby': 'set-transfer' },
         h('h2', { id: 'set-transfer' }, 'Transférer ma progression'),
         h('div', { class: 'field' }, h('label', { for: 'export-code' }, 'Code à copier sur l’autre appareil'), exportArea),

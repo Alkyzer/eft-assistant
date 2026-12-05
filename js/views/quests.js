@@ -8,7 +8,7 @@ const FILTERS = [
   ['done', 'Terminées'],
 ];
 const STATE_LABEL = { available: 'Disponible', blocked: 'Bloquée', exclusive: 'Exclusive', done: 'Terminée' };
-const REQ_LABEL = { loyaltyLevel: 'niveau de fidélité', reputation: 'réputation' };
+const REQ_LABEL = { loyaltyLevel: 'LL', level: 'LL', reputation: 'réputation' };
 
 // Conservés entre deux rendus (cocher une quête re-rend la vue).
 const ui = { filter: 'available', trader: '', search: '' };
@@ -75,7 +75,7 @@ function card(t, st, ctx) {
       (t.objectives || []).map(o => h('li', { class: o.optional ? 'optional' : '' },
         o.description, o.optional ? h('span', { class: 'muted small' }, ' (facultatif)') : null))),
     prereqs.length ? h('p', { class: 'small' }, h('span', { class: 'muted' }, 'Prérequis : '), prereqs.join(', ')) : null,
-    traderReqs.length ? h('p', { class: 'small' }, h('span', { class: 'muted' }, 'Marchand (indicatif) : '), traderReqs.join(', ')) : null,
+    traderReqs.length ? h('p', { class: 'small' }, h('span', { class: 'muted' }, 'Marchand : '), traderReqs.join(', ')) : null,
     rewards ? h('p', { class: 'small rewards' }, h('span', { class: 'muted' }, 'Récompenses : '), rewards) : null,
     h('div', { class: 'actions' },
       action,

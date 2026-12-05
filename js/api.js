@@ -13,11 +13,11 @@ const KEYS = `requiredKeys { name }`;
 function tasksFragment(gameMode) {
   return `tasks(lang: fr, gameMode: ${gameMode}) {
     id name minPlayerLevel factionName kappaRequired wikiLink experience
-    finishRewards { items { count item { name } } traderStanding { trader { name } standing } offerUnlock { trader { name } level item { name } } }
-    trader { name }
+    finishRewards { items { count item { name } } traderStanding { trader { id name } standing } offerUnlock { trader { id name } level item { name } } }
+    trader { id name }
     map { normalizedName }
     taskRequirements { task { id name } status }
-    traderRequirements { trader { name } requirementType value }
+    traderRequirements { trader { id name } requirementType compareMethod value }
     objectives {
       id type description optional
       maps { normalizedName }
@@ -133,7 +133,9 @@ export async function loadData({
     tasks: cache.tasks, maps: cache.maps || [], fetchedAt: cache.fetchedAt, stale,
     ...(cache.source ? { source: cache.source } : {}),
   });
-  if (cache && now - cache.fetchedAt < TTL_MS) return fromCache(false);
+  // Cache v1 sans id de marchand (fidélité par id) : rafraîchi, mais gardé en secours hors ligne.
+  const oldShape = cache && cache.tasks.some(t => t.trader && !t.trader.id);
+  if (cache && !oldShape && now - cache.fetchedAt < TTL_MS) return fromCache(false);
   try {
     const { tasks, maps, partial, source } = await fetchFresh({ gameMode, fetchFn, timeoutMs, jsonTimeoutMs, jsonLoader });
     if (partial) return { tasks, maps, fetchedAt: now, stale: false, partial: true, source };

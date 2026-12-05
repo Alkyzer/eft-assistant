@@ -29,6 +29,8 @@ Téléphone : les captures sont sur le PC, donc colle le nom du fichier dans « 
 
 Les quêtes viennent de l'API tarkov.dev en direct, mises en cache 6 h, avec repli hors ligne sur le dernier cache. Ajoute `?demo` à l'adresse pour un mode démo avec des données embarquées.
 
+Les corrections communautaires (tarkov-data-overlay) sont appliquées au chargement : depuis la 1.0, la plupart des quêtes se débloquent au **niveau de fidélité (LL)** du marchand — indique tes LL dans Réglages.
+
 ## Développement
 
 Site statique sans build.
@@ -39,6 +41,7 @@ Site statique sans build.
   - `index.html`, `styles.css` : page et styles
   - `js/app.js` : coquille, routage par hash, contexte des vues
   - `js/api.js` : récupération et cache des données tarkov.dev
+  - `js/overlay.js` : corrections communautaires (fidélité des marchands, quêtes désactivées…)
   - `js/quests.js` : logique des quêtes (prérequis, disponibilité)
   - `js/progress.js` : progression, réglages, export/import par code
   - `js/geo.js`, `js/screenshot.js`, `js/locator.js` : géométrie, lecture des noms de captures, localisation
@@ -55,5 +58,7 @@ Site statique sans build.
 ## Crédits
 
 Données et cartes : [tarkov.dev](https://tarkov.dev) — cartes SVG par Shebuka et contributeurs ([the-hideout/tarkov-dev-svg-maps](https://github.com/the-hideout/tarkov-dev-svg-maps)).
+
+Corrections et chapitres d'histoire : TarkovTracker [tarkov-data-overlay](https://github.com/tarkovtracker-org/tarkov-data-overlay) (MIT) — copie embarquée dans `data/overlay.json`, mise à jour en ligne au démarrage si une version plus récente est disponible.
 
 Escape from Tarkov est une marque de Battlestate Games. Ce site est non officiel.

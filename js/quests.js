@@ -13,6 +13,41 @@ const needsComplete = req => requires(req, 'complete');
 // Exigence d'échec seul = choix exclusif (l'app ne suit pas les quêtes échouées).
 const isExclusive = req => requires(req, 'failed') && !requires(req, 'complete');
 
+/** Clé d'un marchand pour `settings.loyalty` : son id, à défaut son nom. */
+export const traderKey = trader => trader?.id || trader?.name || '';
+
+/** Niveau de fidélité (1–4) saisi pour ce marchand ; 1 par défaut. */
+export function loyaltyOf(progress, trader) {
+  const l = progress?.settings?.loyalty;
+  if (!l || typeof l !== 'object') return 1;
+  const v = (trader?.id && l[trader.id]) ?? (trader?.name && l[trader.name]);
+  return Number.isFinite(v) ? v : 1;
+}
+
+// Exigence de niveau de fidélité : « loyaltyLevel » (app/JSON converti) ou « level » (GraphQL, overlay).
+const isLoyaltyReq = r => r?.requirementType === 'loyaltyLevel' || r?.requirementType === 'level';
+
+/** Premier niveau de fidélité manquant, ou null. */
+function missingLoyalty(task, progress) {
+  for (const r of task.traderRequirements || []) {
+    if (!isLoyaltyReq(r) || !r.trader) continue;
+    const need = Number(r.value);
+    if (Number.isFinite(need) && loyaltyOf(progress, r.trader) < need) return { need, name: r.trader.name ?? r.trader.id ?? '?' };
+  }
+  return null;
+}
+
+/** Marchands présents dans les données (donneurs de quêtes et exigences), triés par nom. */
+export function traderList(tasks) {
+  const byKey = new Map();
+  const add = t => { const k = traderKey(t); if (k && !byKey.has(k)) byKey.set(k, { key: k, name: t.name ?? k }); };
+  for (const t of tasks || []) {
+    if (t?.trader) add(t.trader);
+    for (const r of t?.traderRequirements || []) if (r?.trader) add(r.trader);
+  }
+  return [...byKey.values()].sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+}
+
 export function questState(task, progress, tasksById) {
   const done = new Set(progress.completed);
   if (done.has(task.id)) return { state: 'done', reason: '' };
@@ -23,6 +58,8 @@ export function questState(task, progress, tasksById) {
   if (task.minPlayerLevel > level) {
     return { state: 'blocked', reason: `Niveau ${task.minPlayerLevel} requis` };
   }
+  const ll = missingLoyalty(task, progress);
+  if (ll) return { state: 'blocked', reason: `LL ${ll.need} requis chez ${ll.name}` };
   let exclusive = null;
   for (const req of task.taskRequirements || []) {
     if (!req?.task?.id) continue;

@@ -53,7 +53,7 @@ export function convertJsonData(raw) {
   // Marchands : { id: { name: "<id> Nickname" } } (éventuellement sous data.traders).
   const tradersRaw = raw?.traders?.data?.traders ?? raw?.traders?.data ?? {};
   const traderName = new Map(values(tradersRaw).filter(x => x?.id).map(x => [x.id, tTrader(x.name)]));
-  const trader = id => (id == null ? null : { name: traderName.get(id) ?? tTrader(`${id} Nickname`) });
+  const trader = id => (id == null ? null : { id, name: traderName.get(id) ?? tTrader(`${id} Nickname`) });
 
   // Objets : nom français (items_fr) ; à défaut nom court, puis id.
   const item = id => {
@@ -126,7 +126,8 @@ export function convertJsonData(raw) {
       status: r.status,
     })),
     traderRequirements: values(t.traderRequirements).map(r => ({
-      trader: trader(r.trader), requirementType: REQ_TYPE[r.requirementType] ?? r.requirementType, value: r.value,
+      trader: trader(r.trader), requirementType: REQ_TYPE[r.requirementType] ?? r.requirementType,
+      compareMethod: r.compareMethod, value: r.value,
     })),
     objectives: values(t.objectives).filter(Boolean).map(objective),
   }));
