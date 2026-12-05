@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { TASKS_QUERY, MAPS_QUERY, loadData } from '../js/api.js';
+import { buildEndpoints } from './fixtures/json-endpoints.js';
 
 const H6 = 6 * 3600 * 1000;
 const NOW = 1_800_000_000_000;
@@ -53,7 +54,7 @@ test('fresh cache: no fetch', async () => {
 
 test('cache of another gameMode is ignored', async () => {
   const storage = makeStorage({ [key('regular')]: cached(NOW - 1000, 'regular') });
-  const fetchFn = okFetch({ data: { tasks: [], maps: [] } });
+  const fetchFn = okFetch({ data: { tasks: [{ id: 'n', name: 'n' }], maps: [] } });
   await loadData({ gameMode: 'pve', fetchFn, storage, now: NOW });
   assert.equal(fetchFn.calls.length, 1);
 });
@@ -129,7 +130,7 @@ test('partial response is returned but not cached; next call refetches', async (
 
 test('errors with complete data is also partial and not cached', async () => {
   const storage = makeStorage();
-  const fetchFn = okFetch({ errors: [{ message: 'x' }], data: { tasks: [], maps: [] } });
+  const fetchFn = okFetch({ errors: [{ message: 'x' }], data: { tasks: [{ id: 'p', name: 'p' }], maps: [] } });
   const r = await loadData({ gameMode: 'regular', fetchFn, storage, now: NOW });
   assert.equal(r.partial, true);
   assert.equal(storage._m.size, 0);
@@ -167,7 +168,7 @@ test('M1: a hung request times out and falls back to the cache', async () => {
   const storage = makeStorage({ [key('regular')]: cached(NOW - H6 - 5000) });
   let signal;
   const fetchFn = (url, opts) => { signal = opts.signal; return new Promise(() => {}); };
-  const r = await loadData({ gameMode: 'regular', fetchFn, storage, now: NOW, timeoutMs: 20 });
+  const r = await loadData({ gameMode: 'regular', fetchFn, storage, now: NOW, timeoutMs: 20, jsonTimeoutMs: 20 });
   assert.equal(r.stale, true);
   assert.equal(r.tasks[0].id, 'c');
   assert.equal(signal.aborted, true);
@@ -176,13 +177,13 @@ test('M1: a hung request times out and falls back to the cache', async () => {
 test('M1: timeout with no cache throws API injoignable', async () => {
   const fetchFn = () => new Promise(() => {});
   await assert.rejects(
-    loadData({ gameMode: 'regular', fetchFn, storage: makeStorage(), now: NOW, timeoutMs: 20 }),
+    loadData({ gameMode: 'regular', fetchFn, storage: makeStorage(), now: NOW, timeoutMs: 20, jsonTimeoutMs: 20 }),
     { message: 'API injoignable' },
   );
 });
 
 test('M1: default request carries an abort signal', async () => {
-  const fetchFn = okFetch({ data: { tasks: [], maps: [] } });
+  const fetchFn = okFetch({ data: { tasks: [{ id: 'n', name: 'n' }], maps: [] } });
   await loadData({ gameMode: 'regular', fetchFn, storage: makeStorage(), now: NOW });
   assert.ok(fetchFn.calls[0].opts.signal instanceof AbortSignal);
 });
@@ -193,4 +194,97 @@ test('I3: partial response with no readable task falls back to the cache', async
   const r = await loadData({ gameMode: 'regular', fetchFn, storage, now: NOW });
   assert.equal(r.stale, true);
   assert.equal(r.tasks[0].id, 'c');
+});
+
+// --- Secours json.tarkov.dev quand GraphQL est en panne -------------------------------
+
+const GQL = 'https://api.tarkov.dev/graphql';
+/** GraphQL : comportement `gql` ; json.tarkov.dev : les réponses reconstituées du fixture. */
+function splitFetch(gql, calls = []) {
+  const ep = buildEndpoints();
+  return async (url, opts) => {
+    calls.push(url);
+    if (url === GQL) return gql(url, opts);
+    const k = url.split('/').pop();
+    if (!(k in ep)) return { ok: false, status: 404, json: async () => ({}) };
+    return { ok: true, status: 200, json: async () => ep[k] };
+  };
+}
+const corsFail = async () => { throw new TypeError('Failed to fetch'); };
+
+test('JSON fallback: GraphQL TypeError → json.tarkov.dev used, cached with source json', async () => {
+  const storage = makeStorage();
+  const calls = [];
+  const r = await loadData({ gameMode: 'regular', fetchFn: splitFetch(corsFail, calls), storage, now: NOW });
+  assert.equal(calls[0], GQL);
+  assert.ok(calls.includes('https://json.tarkov.dev/regular/tasks'));
+  assert.equal(r.source, 'json');
+  assert.equal(r.stale, false);
+  assert.equal(r.fetchedAt, NOW);
+  assert.ok(r.tasks.some(t => t.name === 'Normes sanitaires - Partie 2'));
+  assert.ok(r.maps.some(m => m.name === 'Douanes'));
+  const stored = JSON.parse(storage.getItem(key('regular')));
+  assert.equal(stored.source, 'json');
+  assert.equal(stored.gameMode, 'regular');
+  assert.equal(stored.tasks.length, r.tasks.length);
+  // Cache frais : relu sans réseau, avec sa source.
+  const again = await loadData({ gameMode: 'regular', fetchFn: corsFail, storage, now: NOW + 1000 });
+  assert.equal(again.source, 'json');
+  assert.equal(again.stale, false);
+});
+
+test('JSON fallback: GraphQL 422 / empty data / timeout all fall back to JSON', async () => {
+  const cases = [
+    async () => ({ ok: false, status: 422, json: async () => ({ errors: ['GraphQL server unavailable. Try again later.'] }) }),
+    async () => ({ ok: true, status: 200, json: async () => ({ data: { tasks: [], maps: [] } }) }),
+    async () => ({ ok: true, status: 200, json: async () => ({ errors: [{ message: 'x' }], data: { tasks: [null], maps: [] } }) }),
+    () => new Promise(() => {}),
+  ];
+  for (const gql of cases) {
+    const r = await loadData({ gameMode: 'pve', fetchFn: splitFetch(gql), storage: makeStorage(), now: NOW, timeoutMs: 20 });
+    assert.equal(r.source, 'json');
+    assert.ok(r.tasks.length > 0);
+  }
+});
+
+test('JSON fallback: GraphQL success keeps source graphql and does not touch JSON', async () => {
+  const calls = [];
+  const storage = makeStorage();
+  const gql = async () => ({ ok: true, status: 200, json: async () => ({ data: { tasks: [{ id: 'n', name: 'n' }], maps: [] } }) });
+  const r = await loadData({ gameMode: 'regular', fetchFn: splitFetch(gql, calls), storage, now: NOW });
+  assert.deepEqual(calls, [GQL]);
+  assert.equal(r.source, 'graphql');
+  assert.equal(JSON.parse(storage.getItem(key('regular'))).source, 'graphql');
+});
+
+test('JSON fallback: both fail → stale cache, or API injoignable without cache', async () => {
+  const storage = makeStorage({ [key('regular')]: cached(NOW - H6 - 5000) });
+  const r = await loadData({ gameMode: 'regular', fetchFn: corsFail, storage, now: NOW });
+  assert.equal(r.stale, true);
+  assert.equal(r.tasks[0].id, 'c');
+  await assert.rejects(loadData({ gameMode: 'regular', fetchFn: corsFail, storage: makeStorage(), now: NOW }),
+    { message: 'API injoignable' });
+});
+
+test('JSON fallback: its own timeout aborts the JSON downloads', async () => {
+  let jsonSignal;
+  const jsonLoader = ({ signal }) => { jsonSignal = signal; return new Promise(() => {}); };
+  const storage = makeStorage({ [key('regular')]: cached(NOW - H6 - 5000) });
+  const r = await loadData({ gameMode: 'regular', fetchFn: corsFail, storage, now: NOW, jsonTimeoutMs: 20, jsonLoader });
+  assert.equal(r.stale, true);
+  assert.equal(jsonSignal.aborted, true);
+});
+
+test('JSON fallback: quota exceeded keeps the in-memory data', async () => {
+  const storage = { getItem: () => null, setItem: () => { throw new DOMException('quota', 'QuotaExceededError'); } };
+  const r = await loadData({ gameMode: 'regular', fetchFn: splitFetch(corsFail), storage, now: NOW });
+  assert.equal(r.source, 'json');
+  assert.ok(r.tasks.length > 0);
+});
+
+test('dataLabel mentions the JSON source', async () => {
+  const { dataLabel } = await import('../js/dom.js');
+  const at = new Date(2026, 11, 5, 9, 7).getTime();
+  assert.equal(dataLabel({ fetchedAt: at, source: 'json' }), 'Données du 05/12 09:07 (source : tarkov.dev JSON)');
+  assert.equal(dataLabel({ fetchedAt: at, source: 'graphql' }), 'Données du 05/12 09:07');
 });

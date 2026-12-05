@@ -1,6 +1,10 @@
+import { loadFromJson } from './jsonsource.js';
+
 const ENDPOINT = 'https://api.tarkov.dev/graphql';
 const TTL_MS = 6 * 3600 * 1000;
 const TIMEOUT_MS = 10_000;
+// Secours JSON : ≈ 13 Mo à télécharger (téléphone) → délai plus long.
+const JSON_TIMEOUT_MS = 45_000;
 const cacheKey = gameMode => `eft-assistant:data:${gameMode}`;
 
 const ZONES = `zones { map { normalizedName } position { x y z } }`;
@@ -93,35 +97,52 @@ async function fetchRemote(fetchFn, gameMode, signal) {
   return { ...sanitizeData(json.data), partial };
 }
 
-/** Requête + lecture de la réponse, abandonnées après `ms` (repli sur le cache). */
-function fetchWithTimeout(fetchFn, gameMode, ms) {
+/** `run(signal)` abandonné après `ms` (requête + lecture de la réponse). */
+function withTimeout(run, ms) {
   const ctl = new AbortController();
   let timer;
   const timeout = new Promise((_, reject) => {
     timer = setTimeout(() => { ctl.abort(); reject(new Error('Délai dépassé')); }, ms);
   });
-  return Promise.race([fetchRemote(fetchFn, gameMode, ctl.signal), timeout]).finally(() => clearTimeout(timer));
+  return Promise.race([run(ctl.signal), timeout]).finally(() => clearTimeout(timer));
+}
+
+/**
+ * Données fraîches : GraphQL d'abord ; en cas d'échec (réseau/CORS, HTTP, délai, réponse vide),
+ * les fichiers JSON de json.tarkov.dev. Lève si les deux échouent.
+ */
+async function fetchFresh({ gameMode, fetchFn, timeoutMs, jsonTimeoutMs, jsonLoader }) {
+  try {
+    const r = await withTimeout(signal => fetchRemote(fetchFn, gameMode, signal), timeoutMs);
+    if (!r.tasks.length) throw new Error('Réponse vide');
+    return { ...r, source: 'graphql' };
+  } catch {
+    const d = await withTimeout(signal => jsonLoader({ gameMode, fetchFn, signal }), jsonTimeoutMs);
+    const { tasks, maps } = sanitizeData(d);
+    if (!tasks.length) throw new Error('JSON vide');
+    return { tasks, maps, partial: false, source: 'json' };
+  }
 }
 
 export async function loadData({
   gameMode, fetchFn = globalThis.fetch?.bind(globalThis), storage = globalThis.localStorage, now = Date.now(),
-  timeoutMs = TIMEOUT_MS,
+  timeoutMs = TIMEOUT_MS, jsonTimeoutMs = JSON_TIMEOUT_MS, jsonLoader = loadFromJson,
 }) {
   const cache = readCache(storage, gameMode);
-  if (cache && now - cache.fetchedAt < TTL_MS) {
-    return { tasks: cache.tasks, maps: cache.maps || [], fetchedAt: cache.fetchedAt, stale: false };
-  }
+  const fromCache = stale => ({
+    tasks: cache.tasks, maps: cache.maps || [], fetchedAt: cache.fetchedAt, stale,
+    ...(cache.source ? { source: cache.source } : {}),
+  });
+  if (cache && now - cache.fetchedAt < TTL_MS) return fromCache(false);
   try {
-    const { tasks, maps, partial } = await fetchWithTimeout(fetchFn, gameMode, timeoutMs);
-    // Réponse partielle sans aucune quête lisible : le cache (même périmé) vaut mieux.
-    if (partial && !tasks.length && cache) throw new Error('Réponse vide');
-    if (partial) return { tasks, maps, fetchedAt: now, stale: false, partial: true };
+    const { tasks, maps, partial, source } = await fetchFresh({ gameMode, fetchFn, timeoutMs, jsonTimeoutMs, jsonLoader });
+    if (partial) return { tasks, maps, fetchedAt: now, stale: false, partial: true, source };
     try {
-      storage.setItem(cacheKey(gameMode), JSON.stringify({ tasks, maps, fetchedAt: now, gameMode }));
-    } catch { /* quota: on continue sans cache */ }
-    return { tasks, maps, fetchedAt: now, stale: false };
+      storage.setItem(cacheKey(gameMode), JSON.stringify({ tasks, maps, fetchedAt: now, gameMode, source }));
+    } catch (err) { console.warn('Cache non enregistré (quota ?) :', err?.name || err); /* on continue sans cache */ }
+    return { tasks, maps, fetchedAt: now, stale: false, source };
   } catch {
-    if (cache) return { tasks: cache.tasks, maps: cache.maps || [], fetchedAt: cache.fetchedAt, stale: true };
+    if (cache) return fromCache(true);
     throw new Error('API injoignable');
   }
 }

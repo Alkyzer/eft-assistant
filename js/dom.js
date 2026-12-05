@@ -43,5 +43,6 @@ export function dataLabel(data) {
   let s = `Données du ${pad(d.getDate())}/${pad(d.getMonth() + 1)} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
   if (data.stale) s += ' (hors ligne)';
   if (data.partial) s += ' (incomplètes)';
+  if (data.source === 'json') s += ' (source : tarkov.dev JSON)';
   return s;
 }

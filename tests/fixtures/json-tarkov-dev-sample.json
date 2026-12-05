@@ -1,0 +1,2744 @@
+{
+ "tasksTopKeys": [
+  "data",
+  "translations"
+ ],
+ "translationsPaths": [
+  "$.data.tasks.*.name",
+  "$.data.tasks.*.objectives[*].description",
+  "$.data.tasks.*.objectives[*].exitName",
+  "$.data.tasks.*.objectives[*].exitStatus[*]",
+  "$.data.tasks.*.objectives[*].zones[*].name",
+  "$.data.tasks.*.objectives[*].targetNames[*]",
+  "$.data.tasks.*.objectives[*]..bodyParts[*]",
+  "$.data.tasks.*.objectives[*]['healthEffect','playerHealthEffect','enemyHealthEffect'].effects[*]",
+  "$.data.tasks.*['startRewards','finishRewards','failureOutcome'][*].customization[*].name",
+  "$.data.tasks.*['startRewards','finishRewards','failureOutcome'][*].customization[*].customizationTypeName",
+  "$.data.questItems.*.name",
+  "$.data.questItems.*.shortName",
+  "$.data.questItems.*.description",
+  "$.data.achievements.*.name",
+  "$.data.achievements.*.description",
+  "$.data.achievements.*.side",
+  "$.data.achievements.*.rarity",
+  "$.data.prestige[*].name",
+  "$.data.prestige[*].conditions[*].description",
+  "$.data.prestige[*].transferSettings[*].name",
+  "$.data.prestige.*.rewards.customization.*.name",
+  "$.data.prestige.*.rewards.customization.*.customizationTypeName",
+  "$.data.story.*.name",
+  "$.data.story.*.tasks.*.name",
+  "$.data.story.*.tasks.*.objectives[*].description",
+  "$.data.story.*.tasks.*.objectives[*].exitName",
+  "$.data.story.*.tasks.*.objectives[*].exitStatus[*]",
+  "$.data.story.*.tasks.*.objectives[*].zones[*].name",
+  "$.data.story.*.tasks.*.objectives[*].targetNames[*]",
+  "$.data.story.*.tasks.*.objectives[*]..bodyParts[*]",
+  "$.data.story.*.tasks.*.objectives[*]['healthEffect','playerHealthEffect','enemyHealthEffect'].effects[*]",
+  "$.data.story.*.tasks.*['startRewards','finishRewards','failureOutcome'][*].customization[*].name",
+  "$.data.story.*.tasks.*['startRewards','finishRewards','failureOutcome'][*].customization[*].customizationTypeName"
+ ],
+ "tasks": [
+  {
+   "id": "596a204686f774576d4c95de",
+   "name": "596a204686f774576d4c95de name",
+   "trader": "54cb57776803fa99248b456e",
+   "wikiLink": "https://escapefromtarkov.fandom.com/wiki/Sanitary_Standards_-_Part_2",
+   "minPlayerLevel": 8,
+   "taskRequirements": [
+    {
+     "task": "59689ee586f7740d1570bbd5",
+     "status": [
+      "complete"
+     ]
+    }
+   ],
+   "traderRequirements": [],
+   "objectives": [
+    {
+     "id": "5ec1398886f7561e047757a5",
+     "description": "5ec1398886f7561e047757a5",
+     "type": "findItem",
+     "count": 2,
+     "optional": false,
+     "items": [
+      "590a3efd86f77437d351a25b"
+     ],
+     "dogTagLevel": 0,
+     "maxDurability": 100,
+     "minDurability": 0,
+     "foundInRaid": true,
+     "zones": [],
+     "maps": []
+    },
+    {
+     "id": "596a20ac86f7741ddf17dbf4",
+     "description": "596a20ac86f7741ddf17dbf4",
+     "type": "giveItem",
+     "count": 2,
+     "optional": false,
+     "items": [
+      "590a3efd86f77437d351a25b"
+     ],
+     "dogTagLevel": 0,
+     "maxDurability": 100,
+     "minDurability": 0,
+     "foundInRaid": true
+    }
+   ],
+   "failConditions": [],
+   "startRewards": {
+    "traderStanding": [],
+    "items": [],
+    "offerUnlock": [],
+    "skillLevelReward": [],
+    "traderUnlock": [],
+    "craftUnlock": [],
+    "achievement": [],
+    "customization": [],
+    "traderDialogueUnlock": [],
+    "locationUnlock": []
+   },
+   "finishRewards": {
+    "traderStanding": [
+     {
+      "standing": 0.03,
+      "trader": "54cb57776803fa99248b456e"
+     }
+    ],
+    "items": [
+     {
+      "item": "5449016a4bdc2d6f028b456f",
+      "count": 30000,
+      "attributes": {}
+     },
+     {
+      "item": "5c0e530286f7747fa1419862",
+      "count": 1,
+      "attributes": {}
+     }
+    ],
+    "offerUnlock": [],
+    "skillLevelReward": [],
+    "traderUnlock": [],
+    "craftUnlock": [],
+    "achievement": [],
+    "customization": [],
+    "traderDialogueUnlock": [],
+    "locationUnlock": []
+   },
+   "failureOutcome": {
+    "traderStanding": [],
+    "items": [],
+    "offerUnlock": [],
+    "skillLevelReward": [],
+    "traderUnlock": [],
+    "craftUnlock": [],
+    "achievement": [],
+    "customization": [],
+    "traderDialogueUnlock": [],
+    "locationUnlock": []
+   },
+   "restartable": false,
+   "experience": 4500,
+   "factionName": "Any",
+   "neededKeys": [],
+   "availableDelaySecondsMin": 0,
+   "availableDelaySecondsMax": 0,
+   "otherRequirements": [],
+   "normalizedName": "sanitary-standards-part-2",
+   "kappaRequired": false,
+   "lightkeeperRequired": false,
+   "taskImageLink": "https://assets.tarkov.dev/596a204686f774576d4c95de.webp",
+   "map": null
+  },
+  {
+   "id": "5a68663e86f774501078f78a",
+   "name": "5a68663e86f774501078f78a name",
+   "trader": "54cb57776803fa99248b456e",
+   "wikiLink": "https://escapefromtarkov.fandom.com/wiki/Health_Care_Privacy_-_Part_2",
+   "minPlayerLevel": 5,
+   "taskRequirements": [
+    {
+     "task": "5a68661a86f774500f48afb0",
+     "status": [
+      "complete"
+     ]
+    }
+   ],
+   "traderRequirements": [
+    {
+     "id": "6a6fd07faf1ea46db4d5ee1c",
+     "requirementType": "level",
+     "compareMethod": ">=",
+     "value": 2,
+     "trader": "54cb57776803fa99248b456e"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "5a68760f86f7743cc55d8709",
+     "description": "5a68760f86f7743cc55d8709",
+     "type": "findQuestItem",
+     "count": 1,
+     "optional": false,
+     "possibleLocations": [
+      {
+       "map": "5704e554d2720bac5b8b456e",
+       "positions": [
+        {
+         "x": -218.02002,
+         "y": 2.815,
+         "z": -86.09
+        }
+       ]
+      }
+     ],
+     "requiredKeys": [
+      [
+       "5a13f46386f7741dd7384b04"
+      ]
+     ],
+     "maps": [
+      "5704e554d2720bac5b8b456e"
+     ],
+     "questItem": "5a6860d886f77411cd3a9e47"
+    },
+    {
+     "id": "5a68763786f77474c33a40a1",
+     "description": "5a68763786f77474c33a40a1",
+     "type": "giveQuestItem",
+     "count": 1,
+     "optional": false,
+     "maps": [],
+     "questItem": "5a6860d886f77411cd3a9e47"
+    },
+    {
+     "id": "5a68764c86f77474c4269f3c",
+     "description": "5a68764c86f77474c4269f3c",
+     "type": "extract",
+     "count": 1,
+     "optional": false,
+     "exitStatus": [
+      "ExpBonusSurvived",
+      "ExpBonusRunner"
+     ],
+     "maps": [
+      "5704e554d2720bac5b8b456e"
+     ]
+    }
+   ],
+   "failConditions": [],
+   "startRewards": {
+    "traderStanding": [],
+    "items": [],
+    "offerUnlock": [],
+    "skillLevelReward": [],
+    "traderUnlock": [],
+    "craftUnlock": [],
+    "achievement": [],
+    "customization": [],
+    "traderDialogueUnlock": [],
+    "locationUnlock": []
+   },
+   "finishRewards": {
+    "traderStanding": [],
+    "items": [
+     {
+      "item": "5449016a4bdc2d6f028b456f",
+      "count": 165000,
+      "attributes": {}
+     },
+     {
+      "item": "5c0e530286f7747fa1419862",
+      "count": 2,
+      "attributes": {}
+     }
+    ],
+    "offerUnlock": [
+     {
+      "id": "6a6fd12710725cfea532e56b",
+      "level": 2,
+      "item": "5c0e530286f7747fa1419862",
+      "count": 1,
+      "contains": [],
+      "attributes": [],
+      "trader": "54cb57776803fa99248b456e"
+     }
+    ],
+    "skillLevelReward": [],
+    "traderUnlock": [],
+    "craftUnlock": [],
+    "achievement": [],
+    "customization": [],
+    "traderDialogueUnlock": [],
+    "locationUnlock": []
+   },
+   "failureOutcome": {
+    "traderStanding": [],
+    "items": [],
+    "offerUnlock": [],
+    "skillLevelReward": [],
+    "traderUnlock": [],
+    "craftUnlock": [],
+    "achievement": [],
+    "customization": [],
+    "traderDialogueUnlock": [],
+    "locationUnlock": []
+   },
+   "restartable": false,
+   "experience": 10000,
+   "factionName": "Any",
+   "neededKeys": [
+    {
+     "map": "5704e554d2720bac5b8b456e",
+     "keys": [
+      "5a13f46386f7741dd7384b04"
+     ]
+    }
+   ],
+   "availableDelaySecondsMin": 0,
+   "availableDelaySecondsMax": 0,
+   "otherRequirements": [],
+   "normalizedName": "health-care-privacy-part-2",
+   "kappaRequired": false,
+   "lightkeeperRequired": false,
+   "taskImageLink": "https://assets.tarkov.dev/5a68663e86f774501078f78a.webp",
+   "map": "5704e554d2720bac5b8b456e"
+  },
+  {
+   "id": "6a764462e432ba0a190a7fe9",
+   "name": "6a764462e432ba0a190a7fe9 name",
+   "trader": "5935c25fb3acc3127c3d8cd9",
+   "minPlayerLevel": 7,
+   "taskRequirements": [
+    {
+     "task": "6a763f35ce9a947b4d0918b6",
+     "status": [
+      "complete"
+     ]
+    }
+   ],
+   "traderRequirements": [],
+   "objectives": [
+    {
+     "id": "6a7644d7cd5859d2bae67b94",
+     "type": "mark",
+     "optional": false,
+     "count": 1,
+     "description": "6a7644d7cd5859d2bae67b94",
+     "items": [
+      "5991b51486f77447b112d44f"
+     ],
+     "zones": [],
+     "maps": [
+      "5704e4dad2720bb55b8b4567"
+     ],
+     "markerItem": "5991b51486f77447b112d44f"
+    },
+    {
+     "id": "6a7644e7e4bd2d87892d3cfb",
+     "type": "mark",
+     "optional": false,
+     "count": 1,
+     "description": "6a7644e7e4bd2d87892d3cfb",
+     "items": [
+      "5991b51486f77447b112d44f"
+     ],
+     "zones": [],
+     "maps": [
+      "5704e4dad2720bb55b8b4567"
+     ],
+     "markerItem": "5991b51486f77447b112d44f"
+    },
+    {
+     "id": "6a7644f49281c8eb4d773659",
+     "type": "mark",
+     "optional": false,
+     "count": 1,
+     "description": "6a7644f49281c8eb4d773659",
+     "items": [
+      "5991b51486f77447b112d44f"
+     ],
+     "zones": [],
+     "maps": [
+      "5704e4dad2720bb55b8b4567"
+     ],
+     "markerItem": "5991b51486f77447b112d44f"
+    }
+   ],
+   "finishRewards": {
+    "items": [
+     {
+      "item": "5696686a4bdc2da3298b456a",
+      "count": 2000,
+      "attributes": {}
+     },
+     {
+      "item": "65290f395ae2ae97b80fdf2d",
+      "count": 1,
+      "attributes": {}
+     },
+     {
+      "item": "65293c38fc460e50a509cb25",
+      "count": 3,
+      "attributes": {}
+     },
+     {
+      "item": "67600a42b32eb5d23e0eb459",
+      "count": 3,
+      "attributes": {}
+     }
+    ],
+    "skillLevelReward": [],
+    "traderStanding": [],
+    "offerUnlock": [],
+    "traderUnlock": [],
+    "craftUnlock": [],
+    "achievement": [],
+    "customization": []
+   },
+   "failConditions": [],
+   "restartable": false,
+   "experience": 20000,
+   "factionName": "Any",
+   "startRewards": {
+    "traderStanding": [],
+    "items": [],
+    "offerUnlock": [],
+    "skillLevelReward": [],
+    "traderUnlock": [],
+    "craftUnlock": [],
+    "achievement": [],
+    "customization": []
+   },
+   "failureOutcome": {
+    "traderStanding": [],
+    "items": [],
+    "offerUnlock": [],
+    "skillLevelReward": [],
+    "traderUnlock": [],
+    "craftUnlock": [],
+    "achievement": [],
+    "customization": []
+   },
+   "normalizedName": "ease-the-move",
+   "wikiLink": "https://escapefromtarkov.fandom.com/wiki/Ease_the_Move",
+   "kappaRequired": false,
+   "lightkeeperRequired": false,
+   "taskImageLink": "https://assets.tarkov.dev/6a764462e432ba0a190a7fe9.webp",
+   "map": "5704e4dad2720bb55b8b4567"
+  },
+  {
+   "id": "59c93e8e86f7742a406989c4",
+   "name": "59c93e8e86f7742a406989c4 name",
+   "trader": "58330581ace78e27b8b10cee",
+   "wikiLink": "https://escapefromtarkov.fandom.com/wiki/Loyalty_Buyout",
+   "minPlayerLevel": 9,
+   "taskRequirements": [
+    {
+     "task": "597a0f5686f774273b74f676",
+     "status": [
+      "failed"
+     ]
+    }
+   ],
+   "traderRequirements": [],
+   "objectives": [
+    {
+     "id": "596a10d886f7741ddf11dbf0",
+     "description": "596a10d886f7741ddf11dbf0",
+     "type": "giveItem",
+     "count": 1000000,
+     "optional": false,
+     "items": [
+      "5449016a4bdc2d6f028b456f"
+     ],
+     "dogTagLevel": 0,
+     "maxDurability": 100,
+     "minDurability": 0,
+     "foundInRaid": false
+    }
+   ],
+   "failConditions": [],
+   "startRewards": {
+    "traderStanding": [],
+    "items": [],
+    "offerUnlock": [],
+    "skillLevelReward": [],
+    "traderUnlock": [],
+    "craftUnlock": [],
+    "achievement": [],
+    "customization": [],
+    "traderDialogueUnlock": [],
+    "locationUnlock": []
+   },
+   "finishRewards": {
+    "traderStanding": [
+     {
+      "standing": 0.25,
+      "trader": "58330581ace78e27b8b10cee"
+     }
+    ],
+    "items": [],
+    "offerUnlock": [],
+    "skillLevelReward": [],
+    "traderUnlock": [],
+    "craftUnlock": [],
+    "achievement": [],
+    "customization": [],
+    "traderDialogueUnlock": [],
+    "locationUnlock": []
+   },
+   "failureOutcome": {
+    "traderStanding": [],
+    "items": [],
+    "offerUnlock": [],
+    "skillLevelReward": [],
+    "traderUnlock": [],
+    "craftUnlock": [],
+    "achievement": [],
+    "customization": [],
+    "traderDialogueUnlock": [],
+    "locationUnlock": []
+   },
+   "restartable": false,
+   "experience": 0,
+   "factionName": "Any",
+   "neededKeys": [],
+   "availableDelaySecondsMin": 0,
+   "availableDelaySecondsMax": 0,
+   "otherRequirements": [],
+   "normalizedName": "loyalty-buyout",
+   "kappaRequired": false,
+   "lightkeeperRequired": false,
+   "taskImageLink": "https://assets.tarkov.dev/59c93e8e86f7742a406989c4.webp",
+   "map": null
+  },
+  {
+   "id": "59689ee586f7740d1570bbd5",
+   "name": "59689ee586f7740d1570bbd5 name",
+   "trader": "54cb57776803fa99248b456e",
+   "wikiLink": "https://escapefromtarkov.fandom.com/wiki/Sanitary_Standards",
+   "minPlayerLevel": 0,
+   "taskRequirements": [],
+   "traderRequirements": [],
+   "objectives": [
+    {
+     "id": "59689f7586f7740d14064726",
+     "description": "59689f7586f7740d14064726",
+     "type": "giveItem",
+     "count": 2,
+     "optional": false,
+     "items": [
+      "590a3efd86f77437d351a25b"
+     ],
+     "dogTagLevel": 0,
+     "maxDurability": 100,
+     "minDurability": 0,
+     "foundInRaid": true
+    },
+    {
+     "id": "6a576ccec23300f0309ab511",
+     "description": "6a576ccec23300f0309ab511",
+     "type": "plantItem",
+     "count": 1,
+     "optional": false,
+     "items": [
+      "590a3efd86f77437d351a25b"
+     ],
+     "dogTagLevel": 0,
+     "maxDurability": 100,
+     "minDurability": 0,
+     "foundInRaid": false,
+     "zones": [
+      {
+       "id": "factory_gas_leave_item",
+       "map": "55f2d3fd4bdc2d5f408b4567",
+       "position": {
+        "x": 27.72,
+        "y": 4.55,
+        "z": -31.87
+       },
+       "top": 5.55,
+       "bottom": 3.55
+      }
+     ],
+     "maps": [
+      "55f2d3fd4bdc2d5f408b4567"
+     ]
+    },
+    {
+     "id": "6a56800fc1311a6bb4cecf9b",
+     "description": "6a56800fc1311a6bb4cecf9b",
+     "type": "visit",
+     "optional": true,
+     "zones": [
+      {
+       "id": "factory_gas_visit_place",
+       "map": "55f2d3fd4bdc2d5f408b4567",
+       "position": {
+        "x": 40.29,
+        "y": 1.09,
+        "z": -11.64
+       },
+       "top": 2.09,
+       "bottom": 0.09
+      }
+     ],
+     "maps": [
+      "55f2d3fd4bdc2d5f408b4567"
+     ]
+    }
+   ],
+   "failConditions": [],
+   "startRewards": {
+    "traderStanding": [],
+    "items": [],
+    "offerUnlock": [],
+    "skillLevelReward": [],
+    "traderUnlock": [],
+    "craftUnlock": [],
+    "achievement": [],
+    "customization": [],
+    "traderDialogueUnlock": [],
+    "locationUnlock": []
+   },
+   "finishRewards": {
+    "traderStanding": [
+     {
+      "standing": 0.25,
+      "trader": "54cb57776803fa99248b456e"
+     }
+    ],
+    "items": [
+     {
+      "item": "5449016a4bdc2d6f028b456f",
+      "count": 165000,
+      "attributes": {}
+     }
+    ],
+    "offerUnlock": [],
+    "skillLevelReward": [],
+    "traderUnlock": [],
+    "craftUnlock": [],
+    "achievement": [],
+    "customization": [],
+    "traderDialogueUnlock": [],
+    "locationUnlock": []
+   },
+   "failureOutcome": {
+    "traderStanding": [],
+    "items": [],
+    "offerUnlock": [],
+    "skillLevelReward": [],
+    "traderUnlock": [],
+    "craftUnlock": [],
+    "achievement": [],
+    "customization": [],
+    "traderDialogueUnlock": [],
+    "locationUnlock": []
+   },
+   "restartable": false,
+   "experience": 10000,
+   "factionName": "Any",
+   "neededKeys": [],
+   "availableDelaySecondsMin": 0,
+   "availableDelaySecondsMax": 0,
+   "otherRequirements": [
+    {
+     "id": "6a567fe394373d4ef646db38",
+     "type": "globalVariable",
+     "variableId": "6a4e4aed3ded7a18126603f6",
+     "compareMethod": ">=",
+     "value": 2
+    }
+   ],
+   "normalizedName": "sanitary-standards",
+   "kappaRequired": false,
+   "lightkeeperRequired": false,
+   "taskImageLink": "https://assets.tarkov.dev/59689ee586f7740d1570bbd5.webp",
+   "map": "55f2d3fd4bdc2d5f408b4567"
+  },
+  {
+   "id": "5a68661a86f774500f48afb0",
+   "name": "5a68661a86f774500f48afb0 name",
+   "trader": "54cb57776803fa99248b456e",
+   "wikiLink": "https://escapefromtarkov.fandom.com/wiki/Health_Care_Privacy_-_Part_1",
+   "minPlayerLevel": 0,
+   "taskRequirements": [],
+   "traderRequirements": [],
+   "objectives": [
+    {
+     "id": "5a6873bc86f7741f8d4589a3",
+     "description": "5a6873bc86f7741f8d4589a3",
+     "type": "mark",
+     "count": 1,
+     "optional": false,
+     "zones": [
+      {
+       "id": "ter_013_area_1",
+       "map": "5704e554d2720bac5b8b456e",
+       "position": {
+        "x": 312.7,
+        "y": -59.18,
+        "z": 314.5
+       },
+       "top": -57.12,
+       "bottom": -61.24
+      },
+      {
+       "id": "ter_013_area_1",
+       "map": "5704e554d2720bac5b8b456e",
+       "position": {
+        "x": 312.7,
+        "y": -59.18,
+        "z": 314.5
+       },
+       "top": -57.12,
+       "bottom": -61.24
+      }
+     ],
+     "maps": [
+      "5704e554d2720bac5b8b456e"
+     ],
+     "markerItem": "5991b51486f77447b112d44f"
+    },
+    {
+     "id": "5a6873d786f7743ad1151d6e",
+     "description": "5a6873d786f7743ad1151d6e",
+     "type": "mark",
+     "count": 1,
+     "optional": false,
+     "zones": [
+      {
+       "id": "ter_013_area_2",
+       "map": "5704e554d2720bac5b8b456e",
+       "position": {
+        "x": 354.92,
+        "y": -58.63,
+        "z": 306.12
+       },
+       "top": -57.13,
+       "bottom": -60.13
+      },
+      {
+       "id": "ter_013_area_2",
+       "map": "5704e554d2720bac5b8b456e",
+       "position": {
+        "x": 354.92,
+        "y": -58.63,
+        "z": 306.12
+       },
+       "top": -57.13,
+       "bottom": -60.13
+      }
+     ],
+     "maps": [
+      "5704e554d2720bac5b8b456e"
+     ],
+     "markerItem": "5991b51486f77447b112d44f"
+    },
+    {
+     "id": "5a6873ec86f7743cc55d8622",
+     "description": "5a6873ec86f7743cc55d8622",
+     "type": "mark",
+     "count": 1,
+     "optional": false,
+     "zones": [
+      {
+       "id": "ter_013_area_3",
+       "map": "5704e554d2720bac5b8b456e",
+       "position": {
+        "x": -258.07,
+        "y": -3.96,
+        "z": -85.66
+       },
+       "top": -2.46,
+       "bottom": -5.46
+      },
+      {
+       "id": "ter_013_area_3",
+       "map": "5704e554d2720bac5b8b456e",
+       "position": {
+        "x": -258.07,
+        "y": -3.96,
+        "z": -85.66
+       },
+       "top": -2.46,
+       "bottom": -5.46
+      }
+     ],
+     "maps": [
+      "5704e554d2720bac5b8b456e"
+     ],
+     "markerItem": "5991b51486f77447b112d44f"
+    },
+    {
+     "id": "6a6072ab2b1e6883ea9d9311",
+     "description": "6a6072ab2b1e6883ea9d9311",
+     "type": "mark",
+     "count": 1,
+     "optional": false,
+     "zones": [
+      {
+       "id": "ter_013_area_4",
+       "map": "5704e554d2720bac5b8b456e",
+       "position": {
+        "x": 97.66,
+        "y": -47.25,
+        "z": 70.8
+       },
+       "top": -45.75,
+       "bottom": -48.75
+      },
+      {
+       "id": "ter_013_area_4",
+       "map": "5704e554d2720bac5b8b456e",
+       "position": {
+        "x": 97.66,
+        "y": -47.25,
+        "z": 70.8
+       },
+       "top": -45.75,
+       "bottom": -48.75
+      }
+     ],
+     "maps": [
+      "5704e554d2720bac5b8b456e"
+     ],
+     "markerItem": "5991b51486f77447b112d44f"
+    }
+   ],
+   "failConditions": [],
+   "startRewards": {
+    "traderStanding": [],
+    "items": [],
+    "offerUnlock": [],
+    "skillLevelReward": [],
+    "traderUnlock": [],
+    "craftUnlock": [],
+    "achievement": [],
+    "customization": [],
+    "traderDialogueUnlock": [],
+    "locationUnlock": []
+   },
+   "finishRewards": {
+    "traderStanding": [],
+    "items": [
+     {
+      "item": "5449016a4bdc2d6f028b456f",
+      "count": 80000,
+      "attributes": {}
+     },
+     {
+      "item": "590c661e86f7741e566b646a",
+      "count": 2,
+      "attributes": {}
+     }
+    ],
+    "offerUnlock": [
+     {
+      "id": "6a6fcf081a2901bbbacb9659",
+      "level": 1,
+      "item": "590c661e86f7741e566b646a",
+      "count": 1,
+      "contains": [],
+      "attributes": [],
+      "trader": "54cb57776803fa99248b456e"
+     },
+     {
+      "id": "6a6fcf13278a18586bc95856",
+      "level": 1,
+      "item": "62a0a043cf4a99369e2624a5",
+      "count": 1,
+      "contains": [],
+      "attributes": [],
+      "trader": "54cb57776803fa99248b456e"
+     }
+    ],
+    "skillLevelReward": [],
+    "traderUnlock": [],
+    "craftUnlock": [],
+    "achievement": [],
+    "customization": [],
+    "traderDialogueUnlock": [],
+    "locationUnlock": []
+   },
+   "failureOutcome": {
+    "traderStanding": [],
+    "items": [],
+    "offerUnlock": [],
+    "skillLevelReward": [],
+    "traderUnlock": [],
+    "craftUnlock": [],
+    "achievement": [],
+    "customization": [],
+    "traderDialogueUnlock": [],
+    "locationUnlock": []
+   },
+   "restartable": false,
+   "experience": 3000,
+   "factionName": "Any",
+   "neededKeys": [],
+   "availableDelaySecondsMin": 0,
+   "availableDelaySecondsMax": 0,
+   "otherRequirements": [],
+   "normalizedName": "health-care-privacy-part-1",
+   "kappaRequired": false,
+   "lightkeeperRequired": false,
+   "taskImageLink": "https://assets.tarkov.dev/5a68661a86f774500f48afb0.webp",
+   "map": "5704e554d2720bac5b8b456e"
+  },
+  {
+   "id": "6a763f35ce9a947b4d0918b6",
+   "name": "6a763f35ce9a947b4d0918b6 name",
+   "trader": "58330581ace78e27b8b10cee",
+   "minPlayerLevel": 7,
+   "taskRequirements": [
+    {
+     "task": "6a763df2161e4b45b1015663",
+     "status": [
+      "complete"
+     ]
+    }
+   ],
+   "traderRequirements": [],
+   "objectives": [
+    {
+     "id": "6a763f75f576e81b8e6b8f67",
+     "type": "plantItem",
+     "optional": false,
+     "count": 1,
+     "dogTagLevel": 0,
+     "maxDurability": 100,
+     "minDurability": 0,
+     "foundInRaid": false,
+     "description": "6a763f75f576e81b8e6b8f67",
+     "items": [
+      "5b4391a586f7745321235ab2"
+     ],
+     "zones": [],
+     "maps": [
+      "5704e4dad2720bb55b8b4567"
+     ]
+    },
+    {
+     "id": "6a763f7f1ededcaf200ca692",
+     "type": "plantItem",
+     "optional": false,
+     "count": 1,
+     "dogTagLevel": 0,
+     "maxDurability": 100,
+     "minDurability": 0,
+     "foundInRaid": false,
+     "description": "6a763f7f1ededcaf200ca692",
+     "items": [
+      "5b4391a586f7745321235ab2"
+     ],
+     "zones": [],
+     "maps": [
+      "5704e4dad2720bb55b8b4567"
+     ]
+    },
+    {
+     "id": "6a763f8ad239ab959b01b406",
+     "type": "plantItem",
+     "optional": false,
+     "count": 1,
+     "dogTagLevel": 0,
+     "maxDurability": 100,
+     "minDurability": 0,
+     "foundInRaid": false,
+     "description": "6a763f8ad239ab959b01b406",
+     "items": [
+      "5b4391a586f7745321235ab2"
+     ],
+     "zones": [],
+     "maps": [
+      "5704e4dad2720bb55b8b4567"
+     ]
+    }
+   ],
+   "finishRewards": {
+    "items": [
+     {
+      "item": "569668774bdc2da2298b4568",
+      "count": 1800,
+      "attributes": {}
+     },
+     {
+      "item": "68c2940aecc41cc5490bd40e",
+      "count": 1,
+      "attributes": {}
+     },
+     {
+      "item": "68d566b2aa07af2e14059e01",
+      "count": 3,
+      "attributes": {}
+     },
+     {
+      "item": "6570900858b315e8b70a8a98",
+      "count": 1,
+      "attributes": {}
+     }
+    ],
+    "skillLevelReward": [],
+    "traderStanding": [],
+    "offerUnlock": [],
+    "traderUnlock": [],
+    "craftUnlock": [],
+    "achievement": [],
+    "customization": []
+   },
+   "failConditions": [],
+   "restartable": false,
+   "experience": 15000,
+   "factionName": "Any",
+   "startRewards": {
+    "traderStanding": [],
+    "items": [],
+    "offerUnlock": [],
+    "skillLevelReward": [],
+    "traderUnlock": [],
+    "craftUnlock": [],
+    "achievement": [],
+    "customization": []
+   },
+   "failureOutcome": {
+    "traderStanding": [],
+    "items": [],
+    "offerUnlock": [],
+    "skillLevelReward": [],
+    "traderUnlock": [],
+    "craftUnlock": [],
+    "achievement": [],
+    "customization": []
+   },
+   "normalizedName": "scope-the-clearing",
+   "wikiLink": "https://escapefromtarkov.fandom.com/wiki/Scope_the_Clearing",
+   "kappaRequired": false,
+   "lightkeeperRequired": false,
+   "taskImageLink": "https://assets.tarkov.dev/6a763f35ce9a947b4d0918b6.webp",
+   "map": "5704e4dad2720bb55b8b4567"
+  },
+  {
+   "id": "597a0f5686f774273b74f676",
+   "name": "597a0f5686f774273b74f676 name",
+   "trader": "58330581ace78e27b8b10cee",
+   "wikiLink": "https://escapefromtarkov.fandom.com/wiki/Chemical_-_Part_4",
+   "minPlayerLevel": 9,
+   "taskRequirements": [
+    {
+     "task": "597a0e5786f77426d66c0636",
+     "status": [
+      "complete"
+     ]
+    }
+   ],
+   "traderRequirements": [],
+   "objectives": [
+    {
+     "id": "5a3fbc9586f77459d52a16c4",
+     "description": "5a3fbc9586f77459d52a16c4",
+     "type": "visit",
+     "optional": false,
+     "zones": [
+      {
+       "id": "gazel",
+       "map": "56f40101d2720b2a4d8b45d6",
+       "position": {
+        "x": 480.77,
+        "y": 3.29,
+        "z": -76.69
+       },
+       "top": 3.97,
+       "bottom": 2.61
+      },
+      {
+       "id": "gazel",
+       "map": "56f40101d2720b2a4d8b45d6",
+       "position": {
+        "x": 480.77,
+        "y": 3.29,
+        "z": -76.69
+       },
+       "top": 3.97,
+       "bottom": 2.61
+      }
+     ],
+     "maps": [
+      "56f40101d2720b2a4d8b45d6"
+     ]
+    },
+    {
+     "id": "59b242ea86f7741e6e0e7a86",
+     "description": "59b242ea86f7741e6e0e7a86",
+     "type": "mark",
+     "count": 1,
+     "optional": false,
+     "zones": [
+      {
+       "id": "gazel",
+       "map": "56f40101d2720b2a4d8b45d6",
+       "position": {
+        "x": 480.77,
+        "y": 3.29,
+        "z": -76.69
+       },
+       "top": 3.97,
+       "bottom": 2.61
+      },
+      {
+       "id": "gazel",
+       "map": "56f40101d2720b2a4d8b45d6",
+       "position": {
+        "x": 480.77,
+        "y": 3.29,
+        "z": -76.69
+       },
+       "top": 3.97,
+       "bottom": 2.61
+      }
+     ],
+     "maps": [
+      "56f40101d2720b2a4d8b45d6"
+     ],
+     "markerItem": "5991b51486f77447b112d44f"
+    }
+   ],
+   "failConditions": [
+    {
+     "id": "597a19ff86f774792c2e36f2",
+     "description": "597a19ff86f774792c2e36f2",
+     "type": "taskStatus",
+     "count": null,
+     "optional": false,
+     "task": "597a171586f77405ba6887d3",
+     "status": [
+      "complete"
+     ],
+     "zones": [],
+     "maps": []
+    },
+    {
+     "id": "597a1a0486f774779c70e8a6",
+     "description": "597a1a0486f774779c70e8a6",
+     "type": "taskStatus",
+     "count": null,
+     "optional": false,
+     "task": "597a160786f77477531d39d2",
+     "status": [
+      "complete"
+     ],
+     "zones": [],
+     "maps": []
+    }
+   ],
+   "startRewards": {
+    "traderStanding": [],
+    "items": [
+     {
+      "item": "5991b51486f77447b112d44f",
+      "count": 1,
+      "attributes": {}
+     }
+    ],
+    "offerUnlock": [],
+    "skillLevelReward": [],
+    "traderUnlock": [],
+    "craftUnlock": [],
+    "achievement": [],
+    "customization": [],
+    "traderDialogueUnlock": [],
+    "locationUnlock": []
+   },
+   "finishRewards": {
+    "traderStanding": [],
+    "items": [
+     {
+      "item": "67d3ed3271c17ff82e0a5b0b",
+      "count": 1,
+      "attributes": {}
+     },
+     {
+      "item": "5c127c4486f7745625356c13",
+      "count": 1,
+      "attributes": {}
+     },
+     {
+      "item": "5c94bbff86f7747ee735c08f",
+      "count": 2,
+      "attributes": {}
+     }
+    ],
+    "offerUnlock": [],
+    "skillLevelReward": [],
+    "traderUnlock": [],
+    "craftUnlock": [],
+    "achievement": [],
+    "customization": [],
+    "traderDialogueUnlock": [],
+    "locationUnlock": []
+   },
+   "failureOutcome": {
+    "traderStanding": [],
+    "items": [],
+    "offerUnlock": [],
+    "skillLevelReward": [],
+    "traderUnlock": [],
+    "craftUnlock": [],
+    "achievement": [],
+    "customization": [],
+    "traderDialogueUnlock": [],
+    "locationUnlock": []
+   },
+   "restartable": false,
+   "experience": 10000,
+   "factionName": "Any",
+   "neededKeys": [],
+   "availableDelaySecondsMin": 0,
+   "availableDelaySecondsMax": 0,
+   "otherRequirements": [],
+   "normalizedName": "chemical-part-4",
+   "kappaRequired": false,
+   "lightkeeperRequired": false,
+   "taskImageLink": "https://assets.tarkov.dev/597a0f5686f774273b74f676.webp",
+   "map": "56f40101d2720b2a4d8b45d6"
+  },
+  {
+   "id": "6a763df2161e4b45b1015663",
+   "name": "6a763df2161e4b45b1015663 name",
+   "trader": "58330581ace78e27b8b10cee",
+   "minPlayerLevel": 7,
+   "taskRequirements": [],
+   "traderRequirements": [
+    {
+     "id": "6ae3200ac11e11de972d874b",
+     "requirementType": "level",
+     "compareMethod": ">=",
+     "value": 2,
+     "trader": "58330581ace78e27b8b10cee"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "6a763e19bd8de85aeadb9ae9",
+     "type": "extract",
+     "optional": false,
+     "count": 1,
+     "exitName": "EXFIL_Train",
+     "exitStatus": [
+      "ExpBonusSurvived",
+      "ExpBonusRunner"
+     ],
+     "wearing": [
+      [
+       {
+        "id": "5b44d22286f774172b0c9de8",
+        "name": "BNTI Kirasa-N body armor"
+       }
+      ],
+      [
+       {
+        "id": "67ab2f28dafe3b22670c9116",
+        "name": "BNTI Kirasa-N body armor (Green)"
+       }
+      ],
+      [
+       {
+        "id": "68a89146212dbbeead0d5636",
+        "name": "NFM THOR Concealable Reinforced Vest body armor (Head Eyes)"
+       }
+      ],
+      [
+       {
+        "id": "609e8540d5c319764c2bc2e9",
+        "name": "NFM THOR Concealable Reinforced Vest body armor"
+       }
+      ]
+     ],
+     "description": "6a763e19bd8de85aeadb9ae9",
+     "maps": [
+      "5704e4dad2720bb55b8b4567"
+     ]
+    }
+   ],
+   "finishRewards": {
+    "items": [
+     {
+      "item": "569668774bdc2da2298b4568",
+      "count": 1800,
+      "attributes": {}
+     },
+     {
+      "item": "69413241b1ce1e5fbb09ed0a",
+      "count": 2,
+      "attributes": {}
+     }
+    ],
+    "skillLevelReward": [],
+    "traderStanding": [],
+    "offerUnlock": [],
+    "traderUnlock": [],
+    "craftUnlock": [],
+    "achievement": [],
+    "customization": []
+   },
+   "failConditions": [],
+   "restartable": false,
+   "experience": 15000,
+   "factionName": "Any",
+   "startRewards": {
+    "traderStanding": [],
+    "items": [],
+    "offerUnlock": [],
+    "skillLevelReward": [],
+    "traderUnlock": [],
+    "craftUnlock": [],
+    "achievement": [],
+    "customization": []
+   },
+   "failureOutcome": {
+    "traderStanding": [],
+    "items": [],
+    "offerUnlock": [],
+    "skillLevelReward": [],
+    "traderUnlock": [],
+    "craftUnlock": [],
+    "achievement": [],
+    "customization": []
+   },
+   "normalizedName": "a-familiar-face",
+   "wikiLink": "https://escapefromtarkov.fandom.com/wiki/A_Familiar_Face...",
+   "kappaRequired": false,
+   "lightkeeperRequired": false,
+   "taskImageLink": "https://assets.tarkov.dev/6a763df2161e4b45b1015663.webp",
+   "map": "5704e4dad2720bb55b8b4567"
+  },
+  {
+   "id": "597a0e5786f77426d66c0636",
+   "name": "597a0e5786f77426d66c0636 name",
+   "trader": "58330581ace78e27b8b10cee",
+   "wikiLink": "https://escapefromtarkov.fandom.com/wiki/Chemical_-_Part_3",
+   "minPlayerLevel": 9,
+   "taskRequirements": [
+    {
+     "task": "597a0b2986f77426d66c0633",
+     "status": [
+      "complete",
+      "active"
+     ]
+    }
+   ],
+   "traderRequirements": [
+    {
+     "id": "6a706162b88b18e3bf23198a",
+     "requirementType": "level",
+     "compareMethod": ">=",
+     "value": 2,
+     "trader": "5c0647fdd443bc2504c2d371"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "597a15b386f774799e5cd152",
+     "description": "597a15b386f774799e5cd152",
+     "type": "findQuestItem",
+     "count": 1,
+     "optional": false,
+     "possibleLocations": [
+      {
+       "map": "55f2d3fd4bdc2d5f408b4567",
+       "positions": [
+        {
+         "x": 26.326584,
+         "y": 8.978607,
+         "z": 36.763622
+        },
+        {
+         "x": 25.56231,
+         "y": 8.0731945,
+         "z": 38.48874
+        },
+        {
+         "x": 23.249971,
+         "y": 8.535252,
+         "z": 39.403866
+        }
+       ]
+      },
+      {
+       "map": "59fc81d786f774390775787e",
+       "positions": [
+        {
+         "x": 26.326584,
+         "y": 8.978607,
+         "z": 36.763622
+        },
+        {
+         "x": 23.249971,
+         "y": 8.535252,
+         "z": 39.403866
+        },
+        {
+         "x": 25.56231,
+         "y": 8.0731945,
+         "z": 38.48874
+        }
+       ]
+      }
+     ],
+     "maps": [
+      "55f2d3fd4bdc2d5f408b4567",
+      "59fc81d786f774390775787e"
+     ],
+     "questItem": "593a87af86f774122f54a951"
+    },
+    {
+     "id": "597a15c386f77405ba6887d2",
+     "description": "597a15c386f77405ba6887d2",
+     "type": "giveQuestItem",
+     "count": 1,
+     "optional": false,
+     "maps": [],
+     "questItem": "593a87af86f774122f54a951"
+    }
+   ],
+   "failConditions": [],
+   "startRewards": {
+    "traderStanding": [],
+    "items": [],
+    "offerUnlock": [],
+    "skillLevelReward": [],
+    "traderUnlock": [],
+    "craftUnlock": [],
+    "achievement": [],
+    "customization": [],
+    "traderDialogueUnlock": [],
+    "locationUnlock": []
+   },
+   "finishRewards": {
+    "traderStanding": [],
+    "items": [
+     {
+      "item": "569668774bdc2da2298b4568",
+      "count": 1000,
+      "attributes": {}
+     },
+     {
+      "item": "5e0354f786f77425b53eb6c5",
+      "count": 1,
+      "attributes": {}
+     },
+     {
+      "item": "65702558cfc010a0f5006a25",
+      "count": 1,
+      "attributes": {}
+     }
+    ],
+    "offerUnlock": [
+     {
+      "id": "6a7062637f3dc7aa4baff489",
+      "level": 2,
+      "item": "5e0354f786f77425b53eb6c5",
+      "count": 1,
+      "contains": [
+       {
+        "item": "5df24cf80dee1b22f862e9bc",
+        "count": 1,
+        "attributes": []
+       },
+       {
+        "item": "5df25b6c0b92095fd441e4cf",
+        "count": 1,
+        "attributes": []
+       },
+       {
+        "item": "5df256570dee1b22f862e9c4",
+        "count": 1,
+        "attributes": []
+       },
+       {
+        "item": "5df35e7f2a78646d96665dd4",
+        "count": 1,
+        "attributes": []
+       },
+       {
+        "item": "5df35e59c41b2312ea3334d5",
+        "count": 1,
+        "attributes": []
+       },
+       {
+        "item": "5df25d3bfd6b4e6e2276dc9a",
+        "count": 1,
+        "attributes": []
+       },
+       {
+        "item": "5df35eb2b11454561e3923e2",
+        "count": 3,
+        "attributes": []
+       },
+       {
+        "item": "5df35ea9c41b2312ea3334d8",
+        "count": 1,
+        "attributes": []
+       },
+       {
+        "item": "5df36948bb49d91fb446d5ad",
+        "count": 1,
+        "attributes": []
+       },
+       {
+        "item": "5df38a5fb74cd90030650cb6",
+        "count": 1,
+        "attributes": []
+       },
+       {
+        "item": "5df35ddddfc58d14537c2036",
+        "count": 1,
+        "attributes": []
+       },
+       {
+        "item": "5df35e970b92095fd441e4d2",
+        "count": 1,
+        "attributes": []
+       }
+      ],
+      "attributes": [],
+      "trader": "58330581ace78e27b8b10cee"
+     }
+    ],
+    "skillLevelReward": [],
+    "traderUnlock": [],
+    "craftUnlock": [],
+    "achievement": [],
+    "customization": [],
+    "traderDialogueUnlock": [],
+    "locationUnlock": []
+   },
+   "failureOutcome": {
+    "traderStanding": [],
+    "items": [],
+    "offerUnlock": [],
+    "skillLevelReward": [],
+    "traderUnlock": [],
+    "craftUnlock": [],
+    "achievement": [],
+    "customization": [],
+    "traderDialogueUnlock": [],
+    "locationUnlock": []
+   },
+   "restartable": false,
+   "experience": 10000,
+   "factionName": "Any",
+   "neededKeys": [],
+   "availableDelaySecondsMin": 0,
+   "availableDelaySecondsMax": 0,
+   "otherRequirements": [],
+   "normalizedName": "chemical-part-3",
+   "kappaRequired": true,
+   "lightkeeperRequired": false,
+   "taskImageLink": "https://assets.tarkov.dev/597a0e5786f77426d66c0636.webp",
+   "map": "55f2d3fd4bdc2d5f408b4567"
+  },
+  {
+   "id": "597a0b2986f77426d66c0633",
+   "name": "597a0b2986f77426d66c0633 name",
+   "trader": "58330581ace78e27b8b10cee",
+   "wikiLink": "https://escapefromtarkov.fandom.com/wiki/Chemical_-_Part_2",
+   "minPlayerLevel": 0,
+   "taskRequirements": [
+    {
+     "task": "5979f9ba86f7740f6c3fe9f2",
+     "status": [
+      "complete"
+     ]
+    }
+   ],
+   "traderRequirements": [],
+   "objectives": [
+    {
+     "id": "597a0be986f774273b74f673",
+     "description": "597a0be986f774273b74f673",
+     "type": "findQuestItem",
+     "count": 1,
+     "optional": false,
+     "possibleLocations": [
+      {
+       "map": "56f40101d2720b2a4d8b45d6",
+       "positions": [
+        {
+         "x": 194.2243,
+         "y": 3.7256,
+         "z": 171.0656
+        }
+       ]
+      }
+     ],
+     "requiredKeys": [
+      [
+       "5780cfa52459777dfb276eb1"
+      ]
+     ],
+     "maps": [
+      "56f40101d2720b2a4d8b45d6"
+     ],
+     "questItem": "590c62a386f77412b0130255"
+    },
+    {
+     "id": "597a0bb486f77426d66c0634",
+     "description": "597a0bb486f77426d66c0634",
+     "type": "findQuestItem",
+     "count": 1,
+     "optional": false,
+     "possibleLocations": [
+      {
+       "map": "56f40101d2720b2a4d8b45d6",
+       "positions": [
+        {
+         "x": 194.7797,
+         "y": 4.4267,
+         "z": 173.1325
+        }
+       ]
+      }
+     ],
+     "requiredKeys": [
+      [
+       "5780cfa52459777dfb276eb1"
+      ]
+     ],
+     "maps": [
+      "56f40101d2720b2a4d8b45d6"
+     ],
+     "questItem": "5939e9b286f77462a709572c"
+    },
+    {
+     "id": "597a0bf886f7742717106d13",
+     "description": "597a0bf886f7742717106d13",
+     "type": "giveQuestItem",
+     "count": 1,
+     "optional": false,
+     "maps": [],
+     "questItem": "590c62a386f77412b0130255"
+    },
+    {
+     "id": "597a0bdb86f7742717106d12",
+     "description": "597a0bdb86f7742717106d12",
+     "type": "giveQuestItem",
+     "count": 1,
+     "optional": false,
+     "maps": [],
+     "questItem": "5939e9b286f77462a709572c"
+    }
+   ],
+   "failConditions": [],
+   "startRewards": {
+    "traderStanding": [],
+    "items": [
+     {
+      "item": "5780cfa52459777dfb276eb1",
+      "count": 1,
+      "attributes": {}
+     }
+    ],
+    "offerUnlock": [],
+    "skillLevelReward": [],
+    "traderUnlock": [],
+    "craftUnlock": [],
+    "achievement": [],
+    "customization": [],
+    "traderDialogueUnlock": [],
+    "locationUnlock": []
+   },
+   "finishRewards": {
+    "traderStanding": [],
+    "items": [
+     {
+      "item": "569668774bdc2da2298b4568",
+      "count": 450,
+      "attributes": {}
+     },
+     {
+      "item": "593d493f86f7745e6b2ceb22",
+      "count": 2,
+      "attributes": {}
+     },
+     {
+      "item": "5fca138c2a7b221b2852a5c6",
+      "count": 3,
+      "attributes": {}
+     }
+    ],
+    "offerUnlock": [
+     {
+      "id": "6a70605f751e0f6981391c46",
+      "level": 1,
+      "item": "593d493f86f7745e6b2ceb22",
+      "count": 1,
+      "contains": [],
+      "attributes": [],
+      "trader": "58330581ace78e27b8b10cee"
+     }
+    ],
+    "skillLevelReward": [],
+    "traderUnlock": [],
+    "craftUnlock": [
+     {
+      "level": 2,
+      "station": "5d484fcd654e7668ec2ec322",
+      "item": "5fca138c2a7b221b2852a5c6",
+      "count": 1
+     }
+    ],
+    "achievement": [],
+    "customization": [],
+    "traderDialogueUnlock": [],
+    "locationUnlock": []
+   },
+   "failureOutcome": {
+    "traderStanding": [],
+    "items": [],
+    "offerUnlock": [],
+    "skillLevelReward": [],
+    "traderUnlock": [],
+    "craftUnlock": [],
+    "achievement": [],
+    "customization": [],
+    "traderDialogueUnlock": [],
+    "locationUnlock": []
+   },
+   "restartable": false,
+   "experience": 3000,
+   "factionName": "Any",
+   "neededKeys": [
+    {
+     "map": "56f40101d2720b2a4d8b45d6",
+     "keys": [
+      "5780cfa52459777dfb276eb1"
+     ]
+    }
+   ],
+   "availableDelaySecondsMin": 0,
+   "availableDelaySecondsMax": 0,
+   "otherRequirements": [],
+   "normalizedName": "chemical-part-2",
+   "kappaRequired": true,
+   "lightkeeperRequired": false,
+   "taskImageLink": "https://assets.tarkov.dev/597a0b2986f77426d66c0633.webp",
+   "map": "56f40101d2720b2a4d8b45d6"
+  },
+  {
+   "id": "5979f9ba86f7740f6c3fe9f2",
+   "name": "5979f9ba86f7740f6c3fe9f2 name",
+   "trader": "58330581ace78e27b8b10cee",
+   "wikiLink": "https://escapefromtarkov.fandom.com/wiki/Chemical_-_Part_1",
+   "minPlayerLevel": 0,
+   "taskRequirements": [],
+   "traderRequirements": [],
+   "objectives": [
+    {
+     "id": "5979fc2686f77426d702a0f2",
+     "description": "5979fc2686f77426d702a0f2",
+     "type": "findQuestItem",
+     "count": 1,
+     "optional": false,
+     "possibleLocations": [
+      {
+       "map": "56f40101d2720b2a4d8b45d6",
+       "positions": [
+        {
+         "x": 487.27258,
+         "y": 5.6429906,
+         "z": -138.6152
+        },
+        {
+         "x": 485.8996,
+         "y": 5.639,
+         "z": -140.5882
+        },
+        {
+         "x": 498.5496,
+         "y": 5.6390033,
+         "z": -141.5012
+        }
+       ]
+      }
+     ],
+     "requiredKeys": [
+      [
+       "5780cfa52459777dfb276eb1"
+      ]
+     ],
+     "maps": [
+      "56f40101d2720b2a4d8b45d6"
+     ],
+     "questItem": "5939e5a786f77461f11c0098"
+    },
+    {
+     "id": "5a3fbbfd86f77459d52a16a8",
+     "description": "5a3fbbfd86f77459d52a16a8",
+     "type": "visit",
+     "optional": true,
+     "zones": [
+      {
+       "id": "bomj_place",
+       "map": "56f40101d2720b2a4d8b45d6",
+       "position": {
+        "x": 487.89,
+        "y": 6.11,
+        "z": -139.85
+       },
+       "top": 6.62,
+       "bottom": 5.59
+      },
+      {
+       "id": "bomj_place",
+       "map": "56f40101d2720b2a4d8b45d6",
+       "position": {
+        "x": 487.89,
+        "y": 6.11,
+        "z": -139.85
+       },
+       "top": 6.62,
+       "bottom": 5.59
+      }
+     ],
+     "maps": [
+      "56f40101d2720b2a4d8b45d6"
+     ]
+    },
+    {
+     "id": "5979fc5386f77426d702a0f3",
+     "description": "5979fc5386f77426d702a0f3",
+     "type": "findItem",
+     "count": 1,
+     "optional": false,
+     "items": [
+      "5780cfa52459777dfb276eb1"
+     ],
+     "dogTagLevel": 0,
+     "maxDurability": 100,
+     "minDurability": 0,
+     "foundInRaid": false,
+     "zones": [],
+     "maps": []
+    },
+    {
+     "id": "5979fc7e86f77426d702a0f4",
+     "description": "5979fc7e86f77426d702a0f4",
+     "type": "giveQuestItem",
+     "count": 1,
+     "optional": false,
+     "maps": [],
+     "questItem": "5939e5a786f77461f11c0098"
+    },
+    {
+     "id": "5979fc9286f77426d702a0f5",
+     "description": "5979fc9286f77426d702a0f5",
+     "type": "giveItem",
+     "count": 1,
+     "optional": false,
+     "items": [
+      "5780cfa52459777dfb276eb1"
+     ],
+     "dogTagLevel": 0,
+     "maxDurability": 100,
+     "minDurability": 0,
+     "foundInRaid": false
+    }
+   ],
+   "failConditions": [],
+   "startRewards": {
+    "traderStanding": [],
+    "items": [],
+    "offerUnlock": [],
+    "skillLevelReward": [],
+    "traderUnlock": [],
+    "craftUnlock": [],
+    "achievement": [],
+    "customization": [],
+    "traderDialogueUnlock": [],
+    "locationUnlock": []
+   },
+   "finishRewards": {
+    "traderStanding": [],
+    "items": [
+     {
+      "item": "5d5e9c74a4b9364855191c40",
+      "count": 1,
+      "attributes": {}
+     },
+     {
+      "item": "569668774bdc2da2298b4568",
+      "count": 450,
+      "attributes": {}
+     },
+     {
+      "item": "64aceab0426a303417060654",
+      "count": 2,
+      "attributes": {}
+     }
+    ],
+    "offerUnlock": [
+     {
+      "id": "6a705e748d4c005b07717315",
+      "level": 1,
+      "item": "64b8f7b5389d7ffd620ccba2",
+      "count": 1,
+      "contains": [],
+      "attributes": [],
+      "trader": "58330581ace78e27b8b10cee"
+     }
+    ],
+    "skillLevelReward": [],
+    "traderUnlock": [],
+    "craftUnlock": [],
+    "achievement": [],
+    "customization": [],
+    "traderDialogueUnlock": [],
+    "locationUnlock": []
+   },
+   "failureOutcome": {
+    "traderStanding": [],
+    "items": [],
+    "offerUnlock": [],
+    "skillLevelReward": [],
+    "traderUnlock": [],
+    "craftUnlock": [],
+    "achievement": [],
+    "customization": [],
+    "traderDialogueUnlock": [],
+    "locationUnlock": []
+   },
+   "restartable": false,
+   "experience": 3000,
+   "factionName": "Any",
+   "neededKeys": [
+    {
+     "map": "56f40101d2720b2a4d8b45d6",
+     "keys": [
+      "5780cfa52459777dfb276eb1"
+     ]
+    }
+   ],
+   "availableDelaySecondsMin": 0,
+   "availableDelaySecondsMax": 0,
+   "otherRequirements": [
+    {
+     "id": "6a705e229056ca220534c604",
+     "type": "globalVariable",
+     "variableId": "6a59f3ba06c8949abad30871",
+     "compareMethod": ">=",
+     "value": 3
+    }
+   ],
+   "normalizedName": "chemical-part-1",
+   "kappaRequired": true,
+   "lightkeeperRequired": false,
+   "taskImageLink": "https://assets.tarkov.dev/5979f9ba86f7740f6c3fe9f2.webp",
+   "map": "56f40101d2720b2a4d8b45d6"
+  }
+ ],
+ "tasks_fr": {
+  "596a204686f774576d4c95de name": "Normes sanitaires - Partie 2",
+  "5ec1398886f7561e047757a5": "Trouvez en raid des analyseurs de gas",
+  "596a20ac86f7741ddf17dbf4": "Livrez les analyseurs de gas",
+  "Any": "Any location",
+  "5a68663e86f774501078f78a name": "Soins privés - Partie 2",
+  "5a68760f86f7743cc55d8709": "Fouillez la chambre de la station thermale pour y trouver quelconques documents sur les recherches de TerraGroup",
+  "5a68763786f77474c33a40a1": "Livrez les documents trouvés",
+  "5a68764c86f77474c4269f3c": "Survivez et quittez la zone",
+  "ExpBonusSurvived": "Survivant",
+  "ExpBonusRunner": "Touriste",
+  "6a764462e432ba0a190a7fe9 name": "Ease the Move",
+  "6a7644d7cd5859d2bae67b94": "Locate and mark the first Rogue stash at the abandoned island village with an MS2000 Marker on Lighthouse",
+  "6a7644e7e4bd2d87892d3cfb": "Locate and mark the second Rogue stash at the abandoned island village with an MS2000 Marker on Lighthouse",
+  "6a7644f49281c8eb4d773659": "Locate and mark the Rogue stash at the grotto with an MS2000 Marker on Lighthouse",
+  "59c93e8e86f7742a406989c4 name": "Rachat de loyauté",
+  "596a10d886f7741ddf11dbf0": "Livrez les roubles",
+  "59689ee586f7740d1570bbd5 name": "Sanitary Standards",
+  "59689f7586f7740d14064726": "Hand over the found in raid item: Gas analyzer",
+  "6a576ccec23300f0309ab511": "Stash a Gas analyzer in the med lab on Factory",
+  "6a56800fc1311a6bb4cecf9b": "Locate the room with gas analyzers on Factory",
+  "5a68661a86f774500f48afb0 name": "Soins privés - Partie 1",
+  "5a6873bc86f7741f8d4589a3": "Trouvez et balisez la première ambulance sur le littoral",
+  "5a6873d786f7743ad1151d6e": "Trouvez et balisez la deuxième ambulance sur le littoral",
+  "5a6873ec86f7743cc55d8622": "Trouvez et balisez la troisième ambulance sur le littoral",
+  "6a6072ab2b1e6883ea9d9311": "Locate and mark the fourth ambulance with an MS2000 Marker on Shoreline",
+  "6a763f35ce9a947b4d0918b6 name": "Scope the Clearing",
+  "6a763f75f576e81b8e6b8f67": "Plant the first Wi-Fi Camera at the smuggler train platform on Lighthouse",
+  "6a763f7f1ededcaf200ca692": "Plant the second Wi-Fi Camera at the smuggler train platform on Lighthouse",
+  "6a763f8ad239ab959b01b406": "Plant the third Wi-Fi Camera at the Woods transit on Lighthouse",
+  "597a0f5686f774273b74f676 name": "Chimie - Partie 4",
+  "5a3fbc9586f77459d52a16c4": "Trouvez le transport contenant le réactif chimique",
+  "59b242ea86f7741e6e0e7a86": "Balisez le transport du réactif chimique",
+  "6a763df2161e4b45b1015663 name": "A Familiar Face...",
+  "6a763e19bd8de85aeadb9ae9": "Extract from Lighthouse through the Armored Train while wearing a Kirasa-N or NFM THOR CRV body armor",
+  "EXFIL_Train": "Train blindé",
+  "597a0e5786f77426d66c0636 name": "Chimie - Partie 3",
+  "597a15b386f774799e5cd152": "Obtenez la seringue de produit chimique cachée dans l'usine",
+  "597a15c386f77405ba6887d2": "Livrez la seringue de produit chimique",
+  "597a0b2986f77426d66c0633 name": "Chimie - Partie 2",
+  "597a0be986f774273b74f673": "Trouvez toute preuve dans les douanes pouvant faire avancer l'enquête",
+  "597a0bb486f77426d66c0634": "Trouvez toute information dans les douanes pouvant faire avancer l'enquête",
+  "597a0bf886f7742717106d13": "Livrez les preuves",
+  "597a0bdb86f7742717106d12": "Livrez les informations",
+  "5979f9ba86f7740f6c3fe9f2 name": "Chimie - Partie 1",
+  "5979fc2686f77426d702a0f2": "Obtenez des informations sur le passé du chef adjoint dans les douanes",
+  "5a3fbbfd86f77459d52a16a8": "Trouvez le lieu de repos de l'ancien chef adjoint de la sécurité dans les douanes",
+  "5979fc5386f77426d702a0f3": "Obtenez des objets pouvant faire avancer l'enquête",
+  "5979fc7e86f77426d702a0f4": "Livrez les informations",
+  "5979fc9286f77426d702a0f5": "Livrez les objets"
+ },
+ "items_fr": {
+  "590a3efd86f77437d351a25b Name": "Analyseur de gaz",
+  "590a3efd86f77437d351a25b ShortName": "Analys.Gaz",
+  "5449016a4bdc2d6f028b456f Name": "Roubles",
+  "5449016a4bdc2d6f028b456f ShortName": "Roubles",
+  "5c0e530286f7747fa1419862 Name": "Injecteur de stimulant régénérant Propital",
+  "5c0e530286f7747fa1419862 ShortName": "Propital",
+  "5a13f46386f7741dd7384b04 Name": "Clé de la chambre 306 aile ouest de la station thermale",
+  "5a13f46386f7741dd7384b04 ShortName": "ST 306 O",
+  "5991b51486f77447b112d44f Name": "Balise MS2000",
+  "5991b51486f77447b112d44f ShortName": "MS2000",
+  "5696686a4bdc2da3298b456a Name": "Dollars",
+  "5696686a4bdc2da3298b456a ShortName": "USD",
+  "65290f395ae2ae97b80fdf2d Name": "Fusil d'assaut SIG MCX SPEAR 6,8 x 51 mm",
+  "65290f395ae2ae97b80fdf2d ShortName": "SPEAR 6.8",
+  "65293c38fc460e50a509cb25 Name": "Chargeur Lancer L7AWM 7,62 x 51 mm 20 coups pour AR-10",
+  "65293c38fc460e50a509cb25 ShortName": "L7AWM",
+  "67600a42b32eb5d23e0eb459 Name": "Boite de munitions 6,8 x 51 mm SIG FMJ (20 cartouches)",
+  "67600a42b32eb5d23e0eb459 ShortName": "FMJ",
+  "590c661e86f7741e566b646a Name": "Kit de premiers secours pour véhicule",
+  "590c661e86f7741e566b646a ShortName": "KPS Voiture",
+  "62a0a043cf4a99369e2624a5 Name": "Flacon de vitamines OLOLO",
+  "62a0a043cf4a99369e2624a5 ShortName": "OLOLO",
+  "5b4391a586f7745321235ab2 Name": "Caméra WI-FI",
+  "5b4391a586f7745321235ab2 ShortName": "Caméra",
+  "569668774bdc2da2298b4568 Name": "Euros",
+  "569668774bdc2da2298b4568 ShortName": "EUR",
+  "68c2940aecc41cc5490bd40e Name": "Custom Guns NL545 (GP) 5.45x39 assault rifle",
+  "68c2940aecc41cc5490bd40e ShortName": "NL545 GP",
+  "68d566b2aa07af2e14059e01 Name": "AK-74 5.45x39 Magpul PMAG 30 GEN M3 30-round magazine (FDE)",
+  "68d566b2aa07af2e14059e01 ShortName": "GEN M3",
+  "6570900858b315e8b70a8a98 Name": "Boite de munitions 5,45 x 39 mm 7N40 (120 cartouches)",
+  "6570900858b315e8b70a8a98 ShortName": "7N40",
+  "67d3ed3271c17ff82e0a5b0b Name": "Mallette à clés",
+  "67d3ed3271c17ff82e0a5b0b ShortName": "Clés",
+  "5c127c4486f7745625356c13 Name": "Mallette à chargeurs",
+  "5c127c4486f7745625356c13 ShortName": "Chargeurs",
+  "5c94bbff86f7747ee735c08f Name": "Carte d'accès TerraGroup Labs",
+  "5c94bbff86f7747ee735c08f ShortName": "Accès",
+  "5b44d22286f774172b0c9de8 Name": "Gilet pare-balles BNTI Kirasa-N",
+  "5b44d22286f774172b0c9de8 ShortName": "Kirasa-N",
+  "67ab2f28dafe3b22670c9116 Name": "Gilet pare-balles BNTI Kirasa-N (vert)",
+  "67ab2f28dafe3b22670c9116 ShortName": "Kirasa-N",
+  "68a89146212dbbeead0d5636 Name": "NFM THOR Concealable Reinforced Vest body armor (Head Eyes)",
+  "68a89146212dbbeead0d5636 ShortName": "THOR CRV",
+  "609e8540d5c319764c2bc2e9 Name": "Gilet pare-balles NFM THOR Concealable Reinforced Vest",
+  "609e8540d5c319764c2bc2e9 ShortName": "THOR CRV",
+  "69413241b1ce1e5fbb09ed0a Name": "CENS ProFlex DX5 tactical earplug",
+  "69413241b1ce1e5fbb09ed0a ShortName": "ProFlex",
+  "5e0354f786f77425b53eb6c5 Name": "Fusil de précision à verrou ORSIS T-5000 7,62 x 51 mm Par défaut",
+  "5e0354f786f77425b53eb6c5 ShortName": "T-5000M Par défaut",
+  "65702558cfc010a0f5006a25 Name": "Boite de munitions 7,62 x 51 mm M80 (20 cartouches)",
+  "65702558cfc010a0f5006a25 ShortName": "M80",
+  "5df24cf80dee1b22f862e9bc Name": "Fusil de précision à verrou ORSIS T-5000 7,62 x 51 mm",
+  "5df24cf80dee1b22f862e9bc ShortName": "T-5000M",
+  "5df25b6c0b92095fd441e4cf Name": "Chargeur 7,62 x 51 mm 5 coups pour ORSIS T-5000M",
+  "5df25b6c0b92095fd441e4cf ShortName": "T-5000M",
+  "5df256570dee1b22f862e9c4 Name": "Canon de 660 mm calibre 7,62 x 51 mm pour T-5000M",
+  "5df256570dee1b22f862e9c4 ShortName": "T-5000M 660mm",
+  "5df35e7f2a78646d96665dd4 Name": "Frein de bouche 7,62 x 51 mm pour ORSIS T-5000M",
+  "5df35e7f2a78646d96665dd4 ShortName": "T-5000M",
+  "5df35e59c41b2312ea3334d5 Name": "Châssis aluminium pour ORSIS T-5000M",
+  "5df35e59c41b2312ea3334d5 ShortName": "Châssis T-5000M",
+  "5df25d3bfd6b4e6e2276dc9a Name": "Garde-main pour ORSIS T-5000M",
+  "5df25d3bfd6b4e6e2276dc9a ShortName": "T-5000M",
+  "5df35eb2b11454561e3923e2 Name": "Rail moyen pour ORSIS T-5000M",
+  "5df35eb2b11454561e3923e2 ShortName": "Orsis moy.",
+  "5df35ea9c41b2312ea3334d8 Name": "Rail long pour ORSIS T-5000M",
+  "5df35ea9c41b2312ea3334d8 ShortName": "Orsis long",
+  "5df36948bb49d91fb446d5ad Name": "Grip rembourré de garde-main pour ORSIS T-5000M",
+  "5df36948bb49d91fb446d5ad ShortName": "Grip T-5000",
+  "5df38a5fb74cd90030650cb6 Name": "Poignée pistolet pour ORSIS T-5000M",
+  "5df38a5fb74cd90030650cb6 ShortName": "T-5000M",
+  "5df35ddddfc58d14537c2036 Name": "Crosse pour ORSIS T-5000M",
+  "5df35ddddfc58d14537c2036 ShortName": "T-5000M",
+  "5df35e970b92095fd441e4d2 Name": "Rail de montage pour ORSIS T-5000M",
+  "5df35e970b92095fd441e4d2 ShortName": "T-5000M",
+  "5780cfa52459777dfb276eb1 Name": "Clé de la chambre 220 du dortoir",
+  "5780cfa52459777dfb276eb1 ShortName": "Dort. 220",
+  "593d493f86f7745e6b2ceb22 Name": "Réducteur de son Hexagon 5,45 x 39 mm pour AK-74",
+  "593d493f86f7745e6b2ceb22 ShortName": "Hexagon AK-74",
+  "5fca138c2a7b221b2852a5c6 Name": "Injecteur d'antidote xTG-12",
+  "5fca138c2a7b221b2852a5c6 ShortName": "xTG-12",
+  "5d5e9c74a4b9364855191c40 Name": "Casque MSA ACH TC-2002 MICH Series (Olive Drab)",
+  "5d5e9c74a4b9364855191c40 ShortName": "TC-2002",
+  "64aceab0426a303417060654 Name": "Boite de munitions 7,62 x 54 mm R SP BT gzh (20 cartouches)",
+  "64aceab0426a303417060654 ShortName": "SP BT",
+  "64b8f7b5389d7ffd620ccba2 Name": "7,62 x 54 mm R SP BT",
+  "64b8f7b5389d7ffd620ccba2 ShortName": "SP BT"
+ },
+ "traders": {
+  "54cb50c76803fa8b248b4571": {
+   "id": "54cb50c76803fa8b248b4571",
+   "name": "54cb50c76803fa8b248b4571 Nickname",
+   "normalizedName": "prapor"
+  },
+  "54cb57776803fa99248b456e": {
+   "id": "54cb57776803fa99248b456e",
+   "name": "54cb57776803fa99248b456e Nickname",
+   "normalizedName": "therapist"
+  },
+  "579dc571d53a0658a154fbec": {
+   "id": "579dc571d53a0658a154fbec",
+   "name": "579dc571d53a0658a154fbec Nickname",
+   "normalizedName": "fence"
+  },
+  "58330581ace78e27b8b10cee": {
+   "id": "58330581ace78e27b8b10cee",
+   "name": "58330581ace78e27b8b10cee Nickname",
+   "normalizedName": "skier"
+  },
+  "5935c25fb3acc3127c3d8cd9": {
+   "id": "5935c25fb3acc3127c3d8cd9",
+   "name": "5935c25fb3acc3127c3d8cd9 Nickname",
+   "normalizedName": "peacekeeper"
+  },
+  "5a7c2eca46aef81a7ca2145d": {
+   "id": "5a7c2eca46aef81a7ca2145d",
+   "name": "5a7c2eca46aef81a7ca2145d Nickname",
+   "normalizedName": "mechanic"
+  },
+  "5ac3b934156ae10c4430e83c": {
+   "id": "5ac3b934156ae10c4430e83c",
+   "name": "5ac3b934156ae10c4430e83c Nickname",
+   "normalizedName": "ragman"
+  },
+  "5c0647fdd443bc2504c2d371": {
+   "id": "5c0647fdd443bc2504c2d371",
+   "name": "5c0647fdd443bc2504c2d371 Nickname",
+   "normalizedName": "jaeger"
+  },
+  "638f541a29ffd1183d187f57": {
+   "id": "638f541a29ffd1183d187f57",
+   "name": "638f541a29ffd1183d187f57 Nickname",
+   "normalizedName": "lightkeeper"
+  },
+  "68fe15910f29ba3fdbba9d54": {
+   "id": "68fe15910f29ba3fdbba9d54",
+   "name": "68fe15910f29ba3fdbba9d54 Nickname",
+   "normalizedName": "taran"
+  },
+  "656f0f98d80a697f855d34b1": {
+   "id": "656f0f98d80a697f855d34b1",
+   "name": "656f0f98d80a697f855d34b1 Nickname",
+   "normalizedName": "btr-driver"
+  },
+  "68fe15990f29ba3fdbba9d55": {
+   "id": "68fe15990f29ba3fdbba9d55",
+   "name": "68fe15990f29ba3fdbba9d55 Nickname",
+   "normalizedName": "radio-station"
+  },
+  "6617beeaa9cfa777ca915b7c": {
+   "id": "6617beeaa9cfa777ca915b7c",
+   "name": "6617beeaa9cfa777ca915b7c Nickname",
+   "normalizedName": "ref"
+  },
+  "688246518448b05efd61d461": {
+   "id": "688246518448b05efd61d461",
+   "name": "688246518448b05efd61d461 Nickname",
+   "normalizedName": "mr-kerman"
+  },
+  "688246958448b05efd61d462": {
+   "id": "688246958448b05efd61d462",
+   "name": "688246958448b05efd61d462 Nickname",
+   "normalizedName": "voevoda"
+  },
+  "69e0d6cc77b63940375b9173": {
+   "id": "69e0d6cc77b63940375b9173",
+   "name": "69e0d6cc77b63940375b9173 Nickname",
+   "normalizedName": "survivor"
+  }
+ },
+ "traders_fr": {
+  "54cb50c76803fa8b248b4571 Nickname": "Prapor",
+  "54cb57776803fa99248b456e Nickname": "La Toubib",
+  "579dc571d53a0658a154fbec Nickname": "Fence",
+  "58330581ace78e27b8b10cee Nickname": "Skier",
+  "5935c25fb3acc3127c3d8cd9 Nickname": "Peacekeeper",
+  "5a7c2eca46aef81a7ca2145d Nickname": "Le Mécano",
+  "5ac3b934156ae10c4430e83c Nickname": "Ragman",
+  "5c0647fdd443bc2504c2d371 Nickname": "Jaeger",
+  "638f541a29ffd1183d187f57 Nickname": "Lightkeeper",
+  "68fe15910f29ba3fdbba9d54 Nickname": "Taran",
+  "656f0f98d80a697f855d34b1 Nickname": "Conducteur du BTR",
+  "68fe15990f29ba3fdbba9d55 Nickname": "Station radio",
+  "6617beeaa9cfa777ca915b7c Nickname": "Ref",
+  "688246518448b05efd61d461 Nickname": "M. Kerman",
+  "688246958448b05efd61d462 Nickname": "Voevoda",
+  "69e0d6cc77b63940375b9173 Nickname": "Survivor",
+  "54cb50c76803fa8b248b4571 Description": "Adjudant en charge des entrepôts d'approvisionnement sur la base de soutien de la Garde Nationale renforçant le blocus de la région de Norvinsk. Pendant les Contract Wars, il fournissait secrètement les BEAR en armes, munitions et diverses autres provisions dont il disposait.",
+  "54cb57776803fa99248b456e Description": "Chef du service de Traumatologie de l'Hôpital Central de Tarkov.",
+  "579dc571d53a0658a154fbec Description": "Le conflit eut à peine commencé que Fence avait déjà commencé la mise en place de points de vente anonymes pour acheter et vendre des marchandises. Toujours incognito, il est néanmoins parvenu à constituer un réseau de contrebande bien organisé opérant dans toute la région de Norvinsk.",
+  "58330581ace78e27b8b10cee Description": "Employé du terminal douanier de la zone portuaire. Ayant d'abord vendu les marchandises du terminal, il a formé un gang au cours du conflit afin de mettre la main sur tout ce qu'il pouvait dans les environs.",
+  "5935c25fb3acc3127c3d8cd9 Description": "Officier des forces de maintien de la paix de l'ONU chargé du ravitaillement, basé à l'un des principaux points de contrôle menant à la zone portuaire de Tarkov. Les Casques Bleus se sont aventurés dans de petites affaires dès le début, en échangeant des armes, des munitions et de l'équipement militaire occidentaux contre tout objet de valeur.",
+  "5a7c2eca46aef81a7ca2145d Description": "Contremaître de l'usine chimique avant le conflit, il s'est occupé dès le début des travaux de modification des armes et des réparations, ainsi que de l'entretien de l'équipement et de la technologie complexes. Il préfère vivre clandestinement en solo et opère discrètement, plaçant les tâches compliquées et stimulantes au-dessus de tout.",
+  "5ac3b934156ae10c4430e83c Description": "Il travaillait en tant que directeur d'un grand centre commercial situé dans la banlieue de Tarkov. On y trouvait des vêtements et de l'équipement.",
+  "5c0647fdd443bc2504c2d371 Description": "Il travaillait dans la propriété de chasse forestière de la réserve de Priozersky, qui dépend du service d'état des Jaeger. Chasseur professionnel et spécialiste de la survie. Il protégeait et protège coûte que coûte son territoire des divers individu hostiles.",
+  "638f541a29ffd1183d187f57 Description": "<Classé>",
+  "68fe15910f29ba3fdbba9d54 Description": "Membre de l'escouade Bogatyr.",
+  "656f0f98d80a697f855d34b1 Description": "<Inconnu>",
+  "68fe15990f29ba3fdbba9d55 Description": "Une station radio multifonction avec processeur cryptographique intégré.",
+  "6617beeaa9cfa777ca915b7c Description": "L'hôte de l'arène qui organise les combats d'arène à travers Tarkov.",
+  "688246518448b05efd61d461 Description": "<Inconnue>",
+  "688246958448b05efd61d462 Description": "Commandant de l'escouade Bogatyr.",
+  "69e0d6cc77b63940375b9173 Description": "Survivor"
+ },
+ "mapsTranslationsPaths": [
+  "$.data.maps.*.name",
+  "$.data.maps.*.description",
+  "$.data.maps.*.enemies[*]",
+  "$.data.maps.*.bosses[*].spawnLocations[*].name",
+  "$.data.maps.*.extracts[*].name",
+  "$.data.maps.*.hazards[*].name",
+  "$.data.maps.*.switches[*].name",
+  "$.data.maps.*.transits[*].description",
+  "$.data.maps.*.btrStops[*].name",
+  "$.data.mobs.*.name",
+  "$.data.mobs.*.health[*].bodyPart",
+  "$.data.lootContainers.*.name",
+  "$.data.stationaryWeapons.*.name",
+  "$.data.stationaryWeapons.*.shortName"
+ ],
+ "mapCustoms": {
+  "id": "56f40101d2720b2a4d8b45d6",
+  "name": "56f40101d2720b2a4d8b45d6 Name",
+  "normalizedName": "customs",
+  "nameId": "bigmap",
+  "extracts": [
+   {
+    "id": "d2cefbb74bd24ffc53a1a3a148069483c5fae6cb",
+    "name": "ex_customs_scav_gasstation",
+    "faction": "scav",
+    "switch": "ae4bdfc1fc5b30100701158b56ae4d20840e0550",
+    "switches": [
+     "ae4bdfc1fc5b30100701158b56ae4d20840e0550"
+    ],
+    "position": {
+     "x": 310.71,
+     "y": -1.63,
+     "z": -174.95
+    },
+    "outline": [
+     {
+      "x": 314.2,
+      "y": -4.04,
+      "z": -178.39
+     },
+     {
+      "x": 314.2,
+      "y": -4.04,
+      "z": -171.5
+     },
+     {
+      "x": 307.23,
+      "y": -4.04,
+      "z": -171.5
+     },
+     {
+      "x": 307.23,
+      "y": -4.04,
+      "z": -178.39
+     }
+    ],
+    "top": 0.77,
+    "bottom": -4.04
+   },
+   {
+    "id": "f367bab752ed8474989104613d1151e9434f2bd4",
+    "name": "ex_customs_pmc_rail_milbase",
+    "faction": "pmc",
+    "switch": "ae4bdfc1fc5b30100701158b56ae4d20840e0550",
+    "switches": [
+     "ae4bdfc1fc5b30100701158b56ae4d20840e0550"
+    ],
+    "position": {
+     "x": 489.06,
+     "y": 3.83,
+     "z": 221.39
+    },
+    "outline": [
+     {
+      "x": 498.52,
+      "y": 0.84,
+      "z": 213.24
+     },
+     {
+      "x": 498.52,
+      "y": 0.84,
+      "z": 229.54
+     },
+     {
+      "x": 479.59,
+      "y": 0.84,
+      "z": 229.54
+     },
+     {
+      "x": 479.59,
+      "y": 0.84,
+      "z": 213.24
+     }
+    ],
+    "top": 6.82,
+    "bottom": 0.84
+   },
+   {
+    "id": "ab12c1f902a669fb0c940820e8cc40d7131e3208",
+    "name": "ex_customs_pmc_crossroads",
+    "faction": "pmc",
+    "switch": "ae4bdfc1fc5b30100701158b56ae4d20840e0550",
+    "switches": [
+     "ae4bdfc1fc5b30100701158b56ae4d20840e0550"
+    ],
+    "position": {
+     "x": -336.33,
+     "y": 2.19,
+     "z": -86.39
+    },
+    "outline": [
+     {
+      "x": -325.04,
+      "y": -0.68,
+      "z": -95.82
+     },
+     {
+      "x": -325.04,
+      "y": -0.68,
+      "z": -76.96
+     },
+     {
+      "x": -347.62,
+      "y": -0.68,
+      "z": -76.96
+     },
+     {
+      "x": -347.62,
+      "y": -0.68,
+      "z": -95.82
+     }
+    ],
+    "top": 5.06,
+    "bottom": -0.68
+   },
+   {
+    "id": "92e7412193276c1044299b51d930440cdab835e4",
+    "name": "ex_customs_scav_admin",
+    "faction": "scav",
+    "switch": "ae4bdfc1fc5b30100701158b56ae4d20840e0550",
+    "switches": [
+     "ae4bdfc1fc5b30100701158b56ae4d20840e0550"
+    ],
+    "position": {
+     "x": 664.71,
+     "y": 2.88,
+     "z": -55.33
+    },
+    "outline": [
+     {
+      "x": 676.17,
+      "y": 0.15,
+      "z": -66.03
+     },
+     {
+      "x": 676.17,
+      "y": 0.15,
+      "z": -44.64
+     },
+     {
+      "x": 653.24,
+      "y": 0.15,
+      "z": -44.64
+     },
+     {
+      "x": 653.24,
+      "y": 0.15,
+      "z": -66.03
+     }
+    ],
+    "top": 5.61,
+    "bottom": 0.15
+   }
+  ],
+  "switches": [
+   {
+    "id": "ae4bdfc1fc5b30100701158b56ae4d20840e0550",
+    "name": "switch_custom_DesignStuff_00034_reserve_electric_switcher_lever",
+    "door": null,
+    "switchType": "Open",
+    "activatedBy": false,
+    "activates": [],
+    "position": {
+     "x": 352.230316,
+     "y": 2.61458874,
+     "z": -40.8052826
+    },
+    "size": {
+     "x": 0.4,
+     "y": 0.356082767,
+     "z": 0.6
+    },
+    "outline": [
+     {
+      "x": 352.024261,
+      "y": 2.61458874,
+      "z": -40.82954
+     },
+     {
+      "x": 352.419647,
+      "y": 2.61458874,
+      "z": -40.89015
+     },
+     {
+      "x": 352.4736,
+      "y": 2.61458874,
+      "z": -40.5381775
+     },
+     {
+      "x": 352.078217,
+      "y": 2.61458874,
+      "z": -40.47757
+     }
+    ],
+    "top": 2.914589,
+    "bottom": 2.314589
+   }
+  ],
+  "spawns": [
+   {
+    "position": {
+     "x": 569.0529,
+     "y": 1.46199012,
+     "z": -54.5297432
+    },
+    "sides": [
+     "scav"
+    ],
+    "categories": [
+     "player",
+     "bot"
+    ],
+    "zoneName": "ZoneFactorySide"
+   },
+   {
+    "position": {
+     "x": 571.41,
+     "y": 1.49,
+     "z": -53.4799957
+    },
+    "sides": [
+     "pmc"
+    ],
+    "categories": [
+     "player"
+    ],
+    "zoneName": "0327c5d1-cc7f-432f-92dc-f95fb4719f1b"
+   },
+   {
+    "position": {
+     "x": -319.650024,
+     "y": 1.01148736,
+     "z": -185.94
+    },
+    "sides": [
+     "scav"
+    ],
+    "categories": [
+     "player",
+     "bot"
+    ],
+    "zoneName": "ZoneCustoms"
+   }
+  ],
+  "transits": [
+   {
+    "id": "9",
+    "description": "tr_customs_reserve_DESC",
+    "map": "5704e5fad2720bc05b8b4567",
+    "position": {
+     "x": 650.64,
+     "y": 1.59,
+     "z": 124.94
+    },
+    "outline": [
+     {
+      "x": 639.89,
+      "y": 0.26,
+      "z": 122.77
+     },
+     {
+      "x": 640.5,
+      "y": 0.26,
+      "z": 129.12
+     },
+     {
+      "x": 661.4,
+      "y": 0.26,
+      "z": 127.1
+     },
+     {
+      "x": 660.79,
+      "y": 0.26,
+      "z": 120.76
+     }
+    ],
+    "top": 2.92,
+    "bottom": 0.26
+   },
+   {
+    "id": "10",
+    "description": "tr_customs_factory_DESC",
+    "map": "55f2d3fd4bdc2d5f408b4567",
+    "position": {
+     "x": 354.31,
+     "y": 2.31,
+     "z": -190.1
+    },
+    "outline": [
+     {
+      "x": 347.62,
+      "y": 0.98,
+      "z": -194.55
+     },
+     {
+      "x": 346.48,
+      "y": 0.98,
+      "z": -188.28
+     },
+     {
+      "x": 361,
+      "y": 0.98,
+      "z": -185.65
+     },
+     {
+      "x": 362.14,
+      "y": 0.98,
+      "z": -191.92
+     }
+    ],
+    "top": 3.64,
+    "bottom": 0.98
+   }
+  ]
+ },
+ "maps_fr": {
+  "56f40101d2720b2a4d8b45d6 Name": "Douanes",
+  "ex_customs_scav_gasstation": "Ancienne station-service",
+  "ex_customs_pmc_rail_milbase": "Railroad to Reserve",
+  "ex_customs_pmc_crossroads": "Carrefour",
+  "ex_customs_scav_admin": "Portail administratif",
+  "switch_custom_DesignStuff_00034_reserve_electric_switcher_lever": "Interrupteur d'alimentation ZB-013",
+  "tr_customs_reserve_DESC": "Transit vers la base militaire",
+  "tr_customs_factory_DESC": "Transit vers l'usine",
+  "55f2d3fd4bdc2d5f408b4567 Name": "Usine",
+  "5704e3c2d2720bac5b8b4567 Name": "Bois",
+  "5704e4dad2720bb55b8b4567 Name": "Phare",
+  "5704e554d2720bac5b8b456e Name": "Littoral",
+  "5704e5fad2720bc05b8b4567 Name": "Base militaire",
+  "5714dbc024597771384a510d Name": "Échangeur",
+  "5714dc692459777137212e12 Name": "Rues de Tarkov",
+  "59fc81d786f774390775787e Name": "Usine de nuit",
+  "5b0fc42d86f7744a585f9105 Name": "Le labo",
+  "653e6760052c01c1c805532f Name": "Point zéro",
+  "65b8d6f5cdde2479cb2a3125 Name": "Point zéro 21+",
+  "65cc8f81a9aac3e77d0cfd3e Name": "Terminal",
+  "6733700029c367a3d40b02af Name": "Le labyrinthe",
+  "68236e8153654e8c1200798a Name": "Ground Zero Tutoriel",
+  "69af492a4819ea4ba10a69c5 Name": "Brise-glace",
+  "6a294a5b5eb5f9a1700417b7 Name": "Le labo (Dark)",
+  "6a8dd0941fc6ba7a9505908f Name": "Infected Lab",
+  "6a8dd1325e15a5ea2e010820 Name": "Infected Factory"
+ },
+ "mapIndex": [
+  {
+   "id": "55f2d3fd4bdc2d5f408b4567",
+   "normalizedName": "factory",
+   "name": "55f2d3fd4bdc2d5f408b4567 Name"
+  },
+  {
+   "id": "56f40101d2720b2a4d8b45d6",
+   "normalizedName": "customs",
+   "name": "56f40101d2720b2a4d8b45d6 Name"
+  },
+  {
+   "id": "5704e3c2d2720bac5b8b4567",
+   "normalizedName": "woods",
+   "name": "5704e3c2d2720bac5b8b4567 Name"
+  },
+  {
+   "id": "5704e4dad2720bb55b8b4567",
+   "normalizedName": "lighthouse",
+   "name": "5704e4dad2720bb55b8b4567 Name"
+  },
+  {
+   "id": "5704e554d2720bac5b8b456e",
+   "normalizedName": "shoreline",
+   "name": "5704e554d2720bac5b8b456e Name"
+  },
+  {
+   "id": "5704e5fad2720bc05b8b4567",
+   "normalizedName": "reserve",
+   "name": "5704e5fad2720bc05b8b4567 Name"
+  },
+  {
+   "id": "5714dbc024597771384a510d",
+   "normalizedName": "interchange",
+   "name": "5714dbc024597771384a510d Name"
+  },
+  {
+   "id": "5714dc692459777137212e12",
+   "normalizedName": "streets-of-tarkov",
+   "name": "5714dc692459777137212e12 Name"
+  },
+  {
+   "id": "59fc81d786f774390775787e",
+   "normalizedName": "night-factory",
+   "name": "59fc81d786f774390775787e Name"
+  },
+  {
+   "id": "5b0fc42d86f7744a585f9105",
+   "normalizedName": "the-lab",
+   "name": "5b0fc42d86f7744a585f9105 Name"
+  },
+  {
+   "id": "653e6760052c01c1c805532f",
+   "normalizedName": "ground-zero",
+   "name": "653e6760052c01c1c805532f Name"
+  },
+  {
+   "id": "65b8d6f5cdde2479cb2a3125",
+   "normalizedName": "ground-zero-21",
+   "name": "65b8d6f5cdde2479cb2a3125 Name"
+  },
+  {
+   "id": "65cc8f81a9aac3e77d0cfd3e",
+   "normalizedName": "terminal",
+   "name": "65cc8f81a9aac3e77d0cfd3e Name"
+  },
+  {
+   "id": "6733700029c367a3d40b02af",
+   "normalizedName": "the-labyrinth",
+   "name": "6733700029c367a3d40b02af Name"
+  },
+  {
+   "id": "68236e8153654e8c1200798a",
+   "normalizedName": "ground-zero-tutorial",
+   "name": "68236e8153654e8c1200798a Name"
+  },
+  {
+   "id": "69af492a4819ea4ba10a69c5",
+   "normalizedName": "icebreaker",
+   "name": "69af492a4819ea4ba10a69c5 Name"
+  },
+  {
+   "id": "6a294a5b5eb5f9a1700417b7",
+   "normalizedName": "the-lab-dark",
+   "name": "6a294a5b5eb5f9a1700417b7 Name"
+  },
+  {
+   "id": "6a8dd0941fc6ba7a9505908f",
+   "normalizedName": "infected-lab",
+   "name": "6a8dd0941fc6ba7a9505908f Name"
+  },
+  {
+   "id": "6a8dd1325e15a5ea2e010820",
+   "normalizedName": "infected-factory",
+   "name": "6a8dd1325e15a5ea2e010820 Name"
+  }
+ ],
+ "mapKeysOfCustoms": [
+  "id",
+  "name",
+  "normalizedName",
+  "nameId",
+  "description",
+  "scenePath",
+  "wiki",
+  "enemies",
+  "raidDuration",
+  "players",
+  "bosses",
+  "coordinateToCardinalRotation",
+  "spawns",
+  "extracts",
+  "transits",
+  "locks",
+  "hazards",
+  "lootContainers",
+  "lootLoose",
+  "switches",
+  "stationaryWeapons",
+  "btrStops",
+  "minPlayerLevel",
+  "maxPlayerLevel",
+  "accessKeys",
+  "accessKeysMinPlayerLevel",
+  "artillery"
+ ],
+ "extractKeys": [
+  "id",
+  "name",
+  "faction",
+  "switch",
+  "switches",
+  "position",
+  "outline",
+  "top",
+  "bottom"
+ ],
+ "firstExtractWithTransfer": {
+  "id": "fed921b46204418ef8fa0174468c6886e91325c4",
+  "name": "ex_customs_pmc_auto",
+  "faction": "pmc",
+  "switch": "ae4bdfc1fc5b30100701158b56ae4d20840e0550",
+  "switches": [
+   "ae4bdfc1fc5b30100701158b56ae4d20840e0550"
+  ],
+  "transferItem": {
+   "item": "5449016a4bdc2d6f028b456f",
+   "count": 20000
+  },
+  "position": {
+   "x": 181.08,
+   "y": -0.71,
+   "z": 213.25
+  },
+  "outline": [
+   {
+    "x": 177.48,
+    "y": -2.52,
+    "z": 212.39
+   },
+   {
+    "x": 180.47,
+    "y": -2.4,
+    "z": 216.95
+   },
+   {
+    "x": 184.63,
+    "y": -2.55,
+    "z": 214.24
+   },
+   {
+    "x": 181.64,
+    "y": -2.67,
+    "z": 209.67
+   }
+  ],
+  "top": 1.25,
+  "bottom": -2.67
+ }
+}
