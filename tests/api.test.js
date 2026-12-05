@@ -116,3 +116,21 @@ test('errors without data.tasks is a failure', async () => {
     { message: 'API injoignable' },
   );
 });
+
+test('partial response is returned but not cached; next call refetches', async () => {
+  const storage = makeStorage();
+  const fetchFn = okFetch({ errors: [{ message: 'x' }], data: { tasks: [{ id: 'p' }], maps: null } });
+  const r = await loadData({ gameMode: 'regular', fetchFn, storage, now: NOW });
+  assert.equal(r.partial, true);
+  assert.equal(storage._m.size, 0);
+  await loadData({ gameMode: 'regular', fetchFn, storage, now: NOW + 1000 });
+  assert.equal(fetchFn.calls.length, 2);
+});
+
+test('errors with complete data is also partial and not cached', async () => {
+  const storage = makeStorage();
+  const fetchFn = okFetch({ errors: [{ message: 'x' }], data: { tasks: [], maps: [] } });
+  const r = await loadData({ gameMode: 'regular', fetchFn, storage, now: NOW });
+  assert.equal(r.partial, true);
+  assert.equal(storage._m.size, 0);
+});

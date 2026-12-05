@@ -59,7 +59,8 @@ async function fetchRemote(fetchFn, gameMode) {
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const json = await res.json();
   if (!json || !json.data || !Array.isArray(json.data.tasks)) throw new Error('Réponse invalide');
-  return { tasks: json.data.tasks, maps: Array.isArray(json.data.maps) ? json.data.maps : [] };
+  const partial = Boolean(json.errors) || !Array.isArray(json.data.maps);
+  return { tasks: json.data.tasks, maps: Array.isArray(json.data.maps) ? json.data.maps : [], partial };
 }
 
 export async function loadData({ gameMode, fetchFn = globalThis.fetch?.bind(globalThis), storage = globalThis.localStorage, now = Date.now() }) {
@@ -68,7 +69,8 @@ export async function loadData({ gameMode, fetchFn = globalThis.fetch?.bind(glob
     return { tasks: cache.tasks, maps: cache.maps || [], fetchedAt: cache.fetchedAt, stale: false };
   }
   try {
-    const { tasks, maps } = await fetchRemote(fetchFn, gameMode);
+    const { tasks, maps, partial } = await fetchRemote(fetchFn, gameMode);
+    if (partial) return { tasks, maps, fetchedAt: now, stale: false, partial: true };
     try {
       storage.setItem(cacheKey(gameMode), JSON.stringify({ tasks, maps, fetchedAt: now, gameMode }));
     } catch { /* quota: on continue sans cache */ }
