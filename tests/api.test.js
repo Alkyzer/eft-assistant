@@ -24,7 +24,7 @@ function okFetch(body, calls = []) {
   return f;
 }
 const cached = (fetchedAt, gameMode = 'regular') =>
-  JSON.stringify({ tasks: [{ id: 'c' }], maps: [{ id: 'cm' }], fetchedAt, gameMode });
+  JSON.stringify({ tasks: [{ id: 'c', name: 'c' }], maps: [{ id: 'cm', normalizedName: 'cm' }], fetchedAt, gameMode });
 
 test('queries: balanced braces, lang fr and gameMode', () => {
   for (const q of [TASKS_QUERY('regular'), MAPS_QUERY('pve')]) {
@@ -61,7 +61,7 @@ test('cache of another gameMode is ignored', async () => {
 test('expired cache refetches and stores', async () => {
   const storage = makeStorage({ [key('regular')]: cached(NOW - H6 - 1) });
   const calls = [];
-  const fetchFn = okFetch({ data: { tasks: [{ id: 'n' }], maps: [{ id: 'nm' }] } }, calls);
+  const fetchFn = okFetch({ data: { tasks: [{ id: 'n', name: 'n' }], maps: [{ id: 'nm', normalizedName: 'nm' }] } }, calls);
   const r = await loadData({ gameMode: 'regular', fetchFn, storage, now: NOW });
   assert.equal(calls.length, 1);
   assert.equal(calls[0].url, 'https://api.tarkov.dev/graphql');
@@ -103,7 +103,7 @@ test('RF5: fetch rejects and no cache throws API injoignable', async () => {
 });
 
 test('errors with partial data are accepted when data.tasks exists', async () => {
-  const fetchFn = okFetch({ errors: [{ message: 'x' }], data: { tasks: [{ id: 'p' }], maps: null } });
+  const fetchFn = okFetch({ errors: [{ message: 'x' }], data: { tasks: [{ id: 'p', name: 'p' }], maps: null } });
   const r = await loadData({ gameMode: 'regular', fetchFn, storage: makeStorage(), now: NOW });
   assert.equal(r.tasks[0].id, 'p');
   assert.deepEqual(r.maps, []);
@@ -119,7 +119,7 @@ test('errors without data.tasks is a failure', async () => {
 
 test('partial response is returned but not cached; next call refetches', async () => {
   const storage = makeStorage();
-  const fetchFn = okFetch({ errors: [{ message: 'x' }], data: { tasks: [{ id: 'p' }], maps: null } });
+  const fetchFn = okFetch({ errors: [{ message: 'x' }], data: { tasks: [{ id: 'p', name: 'p' }], maps: null } });
   const r = await loadData({ gameMode: 'regular', fetchFn, storage, now: NOW });
   assert.equal(r.partial, true);
   assert.equal(storage._m.size, 0);
@@ -133,4 +133,64 @@ test('errors with complete data is also partial and not cached', async () => {
   const r = await loadData({ gameMode: 'regular', fetchFn, storage, now: NOW });
   assert.equal(r.partial, true);
   assert.equal(storage._m.size, 0);
+});
+
+test('I3: null elements in a partial response are dropped, not fatal', async () => {
+  const fetchFn = okFetch({
+    errors: [{ message: 'x' }],
+    data: {
+      tasks: [null, { id: 'p', name: 'P', taskRequirements: [null, { task: null, status: ['complete'] }],
+        objectives: [null, { id: 'o', items: [null, { id: 'i', name: 'I' }], requiredKeys: [[null, { name: 'K' }], null] }] },
+      { id: 'noname' }],
+      maps: [null, { name: 'Sans id' }, { normalizedName: 'customs', extracts: [null, { id: 'e' }] }],
+    },
+  });
+  const r = await loadData({ gameMode: 'regular', fetchFn, storage: makeStorage(), now: NOW });
+  assert.equal(r.partial, true);
+  assert.deepEqual(r.tasks.map(t => t.id), ['p']);
+  assert.deepEqual(r.tasks[0].taskRequirements, []);
+  assert.equal(r.tasks[0].objectives.length, 1);
+  assert.deepEqual(r.tasks[0].objectives[0].items, [{ id: 'i', name: 'I' }]);
+  assert.deepEqual(r.tasks[0].objectives[0].requiredKeys, [[{ name: 'K' }]]);
+  assert.deepEqual(r.maps.map(m => m.normalizedName), ['customs']);
+  assert.equal(r.maps[0].extracts.length, 1);
+});
+
+test('I3: a cache holding null elements is sanitized too', async () => {
+  const storage = makeStorage({ [key('regular')]: JSON.stringify({ tasks: [null, { id: 'c', name: 'C', objectives: [null] }], maps: [null], fetchedAt: NOW - 1000, gameMode: 'regular' }) });
+  const r = await loadData({ gameMode: 'regular', fetchFn: okFetch({}), storage, now: NOW });
+  assert.deepEqual(r.tasks, [{ id: 'c', name: 'C', objectives: [], taskRequirements: [] }]);
+  assert.deepEqual(r.maps, []);
+});
+
+test('M1: a hung request times out and falls back to the cache', async () => {
+  const storage = makeStorage({ [key('regular')]: cached(NOW - H6 - 5000) });
+  let signal;
+  const fetchFn = (url, opts) => { signal = opts.signal; return new Promise(() => {}); };
+  const r = await loadData({ gameMode: 'regular', fetchFn, storage, now: NOW, timeoutMs: 20 });
+  assert.equal(r.stale, true);
+  assert.equal(r.tasks[0].id, 'c');
+  assert.equal(signal.aborted, true);
+});
+
+test('M1: timeout with no cache throws API injoignable', async () => {
+  const fetchFn = () => new Promise(() => {});
+  await assert.rejects(
+    loadData({ gameMode: 'regular', fetchFn, storage: makeStorage(), now: NOW, timeoutMs: 20 }),
+    { message: 'API injoignable' },
+  );
+});
+
+test('M1: default request carries an abort signal', async () => {
+  const fetchFn = okFetch({ data: { tasks: [], maps: [] } });
+  await loadData({ gameMode: 'regular', fetchFn, storage: makeStorage(), now: NOW });
+  assert.ok(fetchFn.calls[0].opts.signal instanceof AbortSignal);
+});
+
+test('I3: partial response with no readable task falls back to the cache', async () => {
+  const storage = makeStorage({ [key('regular')]: cached(NOW - H6 - 5000) });
+  const fetchFn = okFetch({ errors: [{ message: 'x' }], data: { tasks: [null], maps: [] } });
+  const r = await loadData({ gameMode: 'regular', fetchFn, storage, now: NOW });
+  assert.equal(r.stale, true);
+  assert.equal(r.tasks[0].id, 'c');
 });

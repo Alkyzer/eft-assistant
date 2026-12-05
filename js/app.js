@@ -24,7 +24,7 @@
  *     si la vue le fournit, sinon `cleanup()` puis reconstruction complète.
  */
 import { loadProgress, saveProgress } from './progress.js';
-import { loadData } from './api.js';
+import { loadData, sanitizeData } from './api.js';
 import { dataLabel } from './dom.js';
 import { createViewHost } from './lifecycle.js';
 import { initLocator } from './locator.js';
@@ -60,14 +60,16 @@ async function fetchData(gameMode) {
   if (!DEMO) return loadData({ gameMode });
   const res = await fetch('data/demo.json');
   if (!res.ok) throw new Error('API injoignable');
-  const { tasks, maps } = await res.json();
+  const { tasks, maps } = sanitizeData(await res.json());
   return { tasks, maps, fetchedAt: Date.now(), stale: false, demo: true };
 }
 
 function setData(data) {
+  const tasksById = new Map(data.tasks.map(t => [t.id, t]));
+  const mapNames = new Map((data.maps || []).map(m => [m.normalizedName, m.name]));
   state.data = data;
-  state.tasksById = new Map(data.tasks.map(t => [t.id, t]));
-  state.mapNames = new Map((data.maps || []).map(m => [m.normalizedName, m.name]));
+  state.tasksById = tasksById;
+  state.mapNames = mapNames;
 }
 
 function show(screen) {
