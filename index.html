@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0e100c">
+  <title>Assistant EFT</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#view">Aller au contenu</a>
+
+  <div id="loading" class="screen" role="status">
+    <div class="spinner" aria-hidden="true"></div>
+    <p>Chargement des quêtes…</p>
+  </div>
+
+  <div id="error" class="screen" role="alert" hidden>
+    <h1>Données indisponibles</h1>
+    <p>Impossible de joindre tarkov.dev et aucune copie n'est en cache sur cet appareil.</p>
+    <p class="muted">Vérifie ta connexion, puis réessaie.</p>
+    <button id="retry" class="btn primary" type="button">Réessayer</button>
+  </div>
+
+  <div id="app" class="app" hidden>
+    <nav class="tabs" aria-label="Sections">
+      <p class="brand rail-only">Assistant <span>EFT</span></p>
+      <a href="#raid" data-tab="#raid"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M12 1v5M12 18v5M1 12h5M18 12h5"/></svg><span class="short">Raid</span><span class="long">Prochain raid</span></a>
+      <a href="#carte" data-tab="#carte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg><span class="short">Carte</span><span class="long">Carte</span></a>
+      <a href="#quetes" data-tab="#quetes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/></svg><span class="short">Quêtes</span><span class="long">Quêtes</span></a>
+      <a href="#fir" data-tab="#fir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v12H4z"/><path d="M2 4h20v4H2zM10 12h4"/></svg><span class="short">FIR</span><span class="long">À garder (FIR)</span></a>
+      <a href="#reglages" data-tab="#reglages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span class="short">Réglages</span><span class="long">Réglages</span></a>
+      <p class="credits rail-only">Données et cartes : tarkov.dev — cartes SVG par Shebuka et contributeurs</p>
+    </nav>
+
+    <div class="main">
+      <header class="topbar">
+        <p class="brand">Assistant <span>EFT</span></p>
+        <p id="data-status" class="data-status"></p>
+      </header>
+      <main id="view" tabindex="-1"></main>
+      <footer class="credits">Données et cartes : tarkov.dev — cartes SVG par Shebuka et contributeurs</footer>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
