@@ -10,10 +10,11 @@
  *     params,        // état non stocké dans le hash, ex. { map: 'customs' }
  *     demo,          // true si ?demo
  *     setProgress(p),// enregistre, recharge les données si gameMode change, re-rend la vue
- *     go(hash, params?), // change d'onglet (#raid, #carte, #quetes, #fir, #reglages)
+ *     go(hash, params?), // change d'onglet (#raid, #carte, #quetes, #histoire, #fir, #reglages)
  *     mapName(normalizedName), // nom affiché de la carte
  *     dataLabel,     // « Données du JJ/MM HH:MM » (+ « (hors ligne) » / « (incomplètes) »)
  *     toast(msg),    // message bref (aria-live)
+ *     story,         // { chapters, fr } : chapitres d'histoire (overlay) et leur traduction (data/story-fr.json)
  *   }
  * `params.position` : dernière capture placée ({ map, x, y, z, yaw, time, name }), posée par
  * js/locator.js via `go('#carte', { map, position })`.
@@ -32,11 +33,13 @@ import { initLocator, setOpenMap, submitName } from './locator.js';
 import * as raid from './views/raid.js';
 import * as map from './views/map.js';
 import * as quests from './views/quests.js';
+import * as story from './views/story.js';
+import { loadStoryFr, storyChapters } from './story.js';
 import * as fir from './views/fir.js';
 import * as settings from './views/settings.js';
 
-const VIEWS = { '#raid': raid, '#carte': map, '#quetes': quests, '#fir': fir, '#reglages': settings };
-const TITLES = { '#raid': 'Prochain raid', '#carte': 'Carte', '#quetes': 'Quêtes', '#fir': 'À garder (FIR)', '#reglages': 'Réglages' };
+const VIEWS = { '#raid': raid, '#carte': map, '#quetes': quests, '#histoire': story, '#fir': fir, '#reglages': settings };
+const TITLES = { '#raid': 'Prochain raid', '#carte': 'Carte', '#quetes': 'Quêtes', '#histoire': 'Histoire', '#fir': 'À garder (FIR)', '#reglages': 'Réglages' };
 const DEFAULT_TAB = '#raid';
 const DEMO = new URLSearchParams(location.search).has('demo');
 
@@ -51,6 +54,7 @@ const $ = id => document.getElementById(id);
 const state = {
   raw: null,       // données telles que chargées (avant corrections communautaires)
   overlay: null,   // corrections communautaires en vigueur (copie embarquée, puis en ligne si plus récente)
+  storyFr: null,   // traduction des chapitres d'histoire (null : textes anglais marqués VO)
   data: null,
   tasksById: new Map(),
   mapNames: new Map(),
@@ -75,9 +79,14 @@ const vendoredOverlay = () => (vendored ||= loadVendoredOverlay().catch(err => {
   return null;
 }));
 
+// Traduction des chapitres d'histoire : chargée une fois ; un échec laisse l'anglais.
+let storyFr;
+const storyTranslation = () => (storyFr ||= loadStoryFr());
+
 /** Données brutes (API, JSON, cache ou démo) + corrections : le cache garde les données brutes. */
 async function fetchData(gameMode) {
-  const [raw, overlay] = await Promise.all([fetchRaw(gameMode), vendoredOverlay()]);
+  const [raw, overlay, fr] = await Promise.all([fetchRaw(gameMode), vendoredOverlay(), storyTranslation()]);
+  state.storyFr = fr;
   if (isNewerOverlay(overlay, state.overlay)) state.overlay = overlay;
   return raw;
 }
@@ -134,6 +143,7 @@ function ctx() {
     mapName: n => state.mapNames.get(n) ?? n ?? '',
     dataLabel: dataLabel(state.data),
     toast,
+    story: { chapters: storyChapters(state.overlay), fr: state.storyFr },
   };
 }
 

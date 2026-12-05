@@ -9,6 +9,7 @@ Adresse : https://alkyzer.github.io/eft-assistant/
 - **Prochain raid** : propose la carte et les objectifs les plus rentables selon tes quêtes en cours.
 - **Carte** : carte interactive avec les sorties ; affiche ta position après « Me localiser ».
 - **Quêtes** : liste filtrable. Cocher « Terminée » coche aussi les prérequis ; « Annuler » retire les quêtes qui en dépendent.
+- **Histoire** : les 10 chapitres de l'histoire, traduits en français, objectifs à cocher. Un chapitre se débloque quand ses chapitres requis sont terminés ; dans un choix exclusif, cocher une option ferme l'autre.
 - **À garder (FIR)** : objets à garder « trouvés en raid » pour les quêtes restantes.
 - **Réglages** : niveau, faction, mode PvP/PvE, et transfert de ta progression vers un autre appareil par code (copier le code ici, le coller là-bas).
 
@@ -43,11 +44,12 @@ Site statique sans build.
   - `js/api.js` : récupération et cache des données tarkov.dev
   - `js/overlay.js` : corrections communautaires (fidélité des marchands, quêtes désactivées…)
   - `js/quests.js` : logique des quêtes (prérequis, disponibilité)
+  - `js/story.js` : chapitres d'histoire (état des chapitres, choix exclusifs, textes français ou VO)
   - `js/progress.js` : progression, réglages, export/import par code
   - `js/geo.js`, `js/screenshot.js`, `js/locator.js` : géométrie, lecture des noms de captures, localisation
   - `js/dom.js`, `js/lifecycle.js` : utilitaires DOM et cycle de vie des vues
-  - `js/views/` : raid, carte, quêtes, FIR, réglages
-  - `data/` : cartes et jeu de données de démo
+  - `js/views/` : raid, carte, quêtes, histoire, FIR, réglages
+  - `data/` : cartes, jeu de données de démo, corrections communautaires (`overlay.json`) et traduction des chapitres d'histoire (`story-fr.json`)
   - `tests/` : tests `node --test`
 - Déploiement (GitHub Pages) :
   1. le dépôt doit être **public** (Pages gratuit) ;
