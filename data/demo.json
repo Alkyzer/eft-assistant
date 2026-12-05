@@ -1,0 +1,36 @@
+{
+  "tasks": [
+    {"id":"t-a","name":"Premiers pas","minPlayerLevel":1,"factionName":"Any","kappaRequired":false,"wikiLink":"https://escapefromtarkov.fandom.com/wiki/Premiers_pas","trader":{"name":"Prapor"},"map":{"normalizedName":"customs"},"taskRequirements":[],"traderRequirements":[],
+     "objectives":[{"id":"o-a1","type":"visit","description":"Atteindre le dortoir 114 sur Customs","optional":false,"maps":[{"normalizedName":"customs"}],"zones":[{"map":{"normalizedName":"customs"},"position":{"x":120,"y":5,"z":-40}}]}]},
+    {"id":"t-b","name":"Nettoyage des dortoirs","minPlayerLevel":2,"factionName":"Any","kappaRequired":true,"wikiLink":"https://escapefromtarkov.fandom.com/wiki/Nettoyage_des_dortoirs","trader":{"name":"Prapor"},"map":{"normalizedName":"customs"},"taskRequirements":[{"task":{"id":"t-a","name":"Premiers pas"},"status":["complete"]}],"traderRequirements":[{"trader":{"name":"Prapor"},"requirementType":"loyaltyLevel","value":1}],
+     "objectives":[{"id":"o-b1","type":"shoot","description":"Éliminer 5 Scavs sur Customs","optional":false,"count":5,"maps":[{"normalizedName":"customs"}]}]},
+    {"id":"t-c","name":"Le dernier avertissement","minPlayerLevel":5,"factionName":"Any","kappaRequired":true,"wikiLink":"https://escapefromtarkov.fandom.com/wiki/Le_dernier_avertissement","trader":{"name":"Prapor"},"map":{"normalizedName":"customs"},"taskRequirements":[{"task":{"id":"t-b","name":"Nettoyage des dortoirs"},"status":["complete"]}],"traderRequirements":[],
+     "objectives":[{"id":"o-c1","type":"extract","description":"Survivre et s'extraire de Customs","optional":false,"maps":[{"normalizedName":"customs"}]},{"id":"o-c2","type":"plantItem","description":"Placer un MR-43 sur le toit de la station-service","optional":false,"maps":[{"normalizedName":"customs"}],"items":[{"id":"i-mr43","name":"Détecteur de mouvement MR-43","shortName":"MR-43"}],"zones":[{"map":{"normalizedName":"customs"},"position":{"x":-150,"y":8,"z":60}}]}]},
+    {"id":"t-lvl","name":"Épreuve de vétéran","minPlayerLevel":15,"factionName":"Any","kappaRequired":false,"wikiLink":"https://escapefromtarkov.fandom.com/wiki/%C3%89preuve_de_v%C3%A9t%C3%A9ran","trader":{"name":"Skier"},"map":{"normalizedName":"woods"},"taskRequirements":[],"traderRequirements":[],
+     "objectives":[{"id":"o-l1","type":"shoot","description":"Éliminer 10 PMC sur Woods","optional":false,"count":10,"maps":[{"normalizedName":"woods"}]}]},
+    {"id":"t-bear","name":"Fierté de l'ours","minPlayerLevel":1,"factionName":"BEAR","kappaRequired":false,"wikiLink":"https://escapefromtarkov.fandom.com/wiki/Fiert%C3%A9_de_l%27ours","trader":{"name":"Prapor"},"map":{"normalizedName":"woods"},"taskRequirements":[],"traderRequirements":[],
+     "objectives":[{"id":"o-bear1","type":"visit","description":"Repérer le camp des bûcherons sur Woods","optional":false,"maps":[{"normalizedName":"woods"}],"zones":[{"map":{"normalizedName":"woods"},"position":{"x":-200,"y":3,"z":-300}}]}]},
+    {"id":"t-y","name":"Le choix du mécano","minPlayerLevel":1,"factionName":"Any","kappaRequired":false,"wikiLink":"https://escapefromtarkov.fandom.com/wiki/Le_choix_du_m%C3%A9cano","trader":{"name":"Mécano"},"map":null,"taskRequirements":[],"traderRequirements":[],
+     "objectives":[{"id":"o-y1","type":"giveItem","description":"Remettre 1 clé USB","optional":false,"count":1,"foundInRaid":false,"maps":[],"items":[{"id":"i-usb","name":"Clé USB","shortName":"USB"}]}]},
+    {"id":"t-x","name":"Le choix de Peacekeeper","minPlayerLevel":1,"factionName":"Any","kappaRequired":false,"wikiLink":"https://escapefromtarkov.fandom.com/wiki/Le_choix_de_Peacekeeper","trader":{"name":"Peacekeeper"},"map":null,"taskRequirements":[{"task":{"id":"t-y","name":"Le choix du mécano"},"status":["failed"]}],"traderRequirements":[],
+     "objectives":[{"id":"o-x1","type":"giveItem","description":"Remettre 1 clé USB","optional":false,"count":1,"foundInRaid":false,"maps":[],"items":[{"id":"i-usb","name":"Clé USB","shortName":"USB"}]}]},
+    {"id":"t-fir1","name":"Collecte de cigarettes","minPlayerLevel":1,"factionName":"Any","kappaRequired":false,"wikiLink":"https://escapefromtarkov.fandom.com/wiki/Collecte_de_cigarettes","trader":{"name":"Ragman"},"map":{"normalizedName":"customs"},"taskRequirements":[],"traderRequirements":[],
+     "objectives":[{"id":"o-f1","type":"giveItem","description":"Trouver en raid 3 briquets Zibbo","optional":false,"count":3,"foundInRaid":true,"maps":[{"normalizedName":"customs"}],"items":[{"id":"i-zibbo","name":"Briquet Zibbo","shortName":"Zibbo"}]}]},
+    {"id":"t-fir2","name":"Allumer la mèche","minPlayerLevel":3,"factionName":"Any","kappaRequired":false,"wikiLink":"https://escapefromtarkov.fandom.com/wiki/Allumer_la_m%C3%A8che","trader":{"name":"Thérapeute"},"map":{"normalizedName":"woods"},"taskRequirements":[],"traderRequirements":[],
+     "objectives":[{"id":"o-f2","type":"giveItem","description":"Trouver en raid 2 briquets Zibbo","optional":false,"count":2,"foundInRaid":true,"maps":[{"normalizedName":"woods"}],"items":[{"id":"i-zibbo","name":"Briquet Zibbo","shortName":"Zibbo"}]}]},
+    {"id":"t-key","name":"Accès au bureau","minPlayerLevel":4,"factionName":"Any","kappaRequired":false,"wikiLink":"https://escapefromtarkov.fandom.com/wiki/Acc%C3%A8s_au_bureau","trader":{"name":"Skier"},"map":{"normalizedName":"customs"},"taskRequirements":[],"traderRequirements":[],
+     "objectives":[{"id":"o-k1","type":"visit","description":"Fouiller le bureau du directeur sur Customs","optional":false,"maps":[{"normalizedName":"customs"}],"requiredKeys":[[{"name":"Clé du bureau du directeur"}]],"zones":[{"map":{"normalizedName":"customs"},"position":{"x":300,"y":6,"z":100}}]}]}
+  ],
+  "maps": [
+    {"id":"map-customs","name":"Customs","normalizedName":"customs","extracts":[
+      {"id":"ex-c1","name":"Passage de la ZB-1011","faction":"pmc","position":{"x":-300,"y":4,"z":-200},"switches":[]},
+      {"id":"ex-c2","name":"Pont de Crossroads","faction":"shared","position":{"x":600,"y":3,"z":150},"switches":[]},
+      {"id":"ex-c3","name":"Trou dans la clôture","faction":"scav","position":{"x":50,"y":2,"z":-250},"switches":[{"name":"Interrupteur du générateur"}]}
+    ],"spawns":[]},
+    {"id":"map-woods","name":"Bois","normalizedName":"woods","extracts":[
+      {"id":"ex-w1","name":"Sortie ZB-016","faction":"pmc","position":{"x":-600,"y":5,"z":-700},"switches":[]},
+      {"id":"ex-w2","name":"Pont de la rivière","faction":"shared","position":{"x":500,"y":2,"z":300},"switches":[]},
+      {"id":"ex-w3","name":"Passage de la scierie","faction":"scav","position":{"x":100,"y":4,"z":-100},"switches":[{"name":"Levier de la barrière"}]}
+    ],"spawns":[]}
+  ]
+}
