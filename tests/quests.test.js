@@ -82,9 +82,10 @@ test('firNeeds sums shared item and marks urgent', () => {
   assert.equal(firNeeds(tasks, prog({}, ['t-fir1', 't-fir2'])).length, 0);
 });
 
-test('toBring lists keys and non-FIR items', () => {
-  assert.deepEqual(toBring([get('t-key'), get('t-c')]).sort(), ['Clé du bureau du directeur', 'Détecteur de mouvement MR-43']);
-  assert.deepEqual(toBring([get('t-fir1')]), []);
+test('toBring lists keys and items to plant on the map', () => {
+  assert.deepEqual(toBring([get('t-key'), get('t-c')], 'customs').sort(), ['Clé du bureau du directeur', 'Détecteur de mouvement MR-43']);
+  assert.deepEqual(toBring([get('t-fir1')], 'customs'), []);
+  assert.deepEqual(toBring([get('t-key'), get('t-c')], 'woods'), []);
 });
 
 const fir = (id, over = {}) => ({
@@ -108,7 +109,7 @@ test('exclusive task FIR item is urgent', () => {
   const y = fir('y');
   const x = fir('x', { taskRequirements: [{ task: { id: 'y', name: 'Y' }, status: ['failed'] }] });
   const closed = firNeeds([x, y], prog({}, ['y']));
-  assert.equal(closed[0].urgent, false); // x fermée (y faite) : listée mais pas urgente
+  assert.equal(closed.length, 0); // x fermée pour toujours (y faite) : rien à garder
   const res2 = firNeeds([x], prog());
   assert.equal(res2[0].urgent, true);
 });
@@ -123,4 +124,72 @@ test('optional FIR objective is ignored', () => {
   const t = fir('o');
   t.objectives[0].optional = true;
   assert.equal(firNeeds([t], prog()).length, 0);
+});
+
+test('I1: find + hand-over pair is counted once', () => {
+  const t = fir('p');
+  const give = t.objectives[0];
+  give.count = 3;
+  t.objectives = [{ ...give, id: 'pf', type: 'findItem' }, give];
+  const res = firNeeds([t], prog());
+  assert.equal(res.length, 1);
+  assert.equal(res[0].count, 3);
+});
+
+test('I1: findItem without a matching hand-over still counts', () => {
+  const t = fir('q');
+  t.objectives[0].type = 'findItem';
+  assert.equal(firNeeds([t], prog())[0].count, 1);
+});
+
+test('I1: alternatives make one « un parmi » line with the count once', () => {
+  const t = fir('r');
+  t.objectives[0].count = 2;
+  t.objectives[0].items = [{ id: 'a', name: 'Alpha' }, { id: 'b', name: 'Bêta' }];
+  const res = firNeeds([t], prog());
+  assert.equal(res.length, 1);
+  assert.equal(res[0].count, 2);
+  assert.equal(res[0].item.name, 'Un parmi : Alpha, Bêta');
+  assert.equal(res[0].alternatives.length, 2);
+});
+
+test('I1: long alternative lists are truncated', () => {
+  const t = fir('s');
+  t.objectives[0].items = Array.from({ length: 30 }, (_, i) => ({ id: 'z' + i, name: 'N' + i }));
+  assert.equal(firNeeds([t], prog())[0].item.name, 'Un parmi : N0, N1, N2, N3 … (+26)');
+});
+
+const obj = (over) => ({ id: 'o' + Math.random(), type: 'visit', optional: false, maps: [{ normalizedName: 'customs' }], ...over });
+const task = objectives => ({ id: 'tb', name: 'TB', minPlayerLevel: 1, factionName: 'Any', taskRequirements: [], map: null, objectives });
+
+test('I2: toBring keeps only mandatory objectives on this map, no hand-over items', () => {
+  const t = task([
+    obj({ requiredKeys: [[{ name: 'Clé A' }]] }),
+    obj({ requiredKeys: [[{ name: 'Clé Woods' }]], maps: [{ normalizedName: 'woods' }] }),
+    obj({ optional: true, requiredKeys: [[{ name: 'Clé facultative' }]] }),
+    obj({ type: 'giveItem', foundInRaid: false, items: [{ id: 'u', name: 'Clé USB' }] }),
+    obj({ type: 'mark', markerItem: { name: 'Marqueur MS2000' } }),
+    obj({ type: 'useItem', items: [{ id: 'f', name: 'Fusée rouge' }] }),
+    obj({ type: 'plantItem', foundInRaid: true, items: [{ id: 'w', name: 'Montre' }] }),
+  ]);
+  assert.deepEqual(toBring([t], 'customs').sort(), ['Clé A', 'Fusée rouge', 'Marqueur MS2000', 'Montre']);
+});
+
+test('I2: alternative keys are shown as « une parmi »', () => {
+  const t = task([obj({ requiredKeys: [[{ name: 'Clé A' }, { name: 'Clé B' }], [{ name: 'Clé C' }]] })]);
+  assert.deepEqual(toBring([t], 'customs'), ['une parmi : Clé A, Clé B', 'Clé C']);
+});
+
+test('I3: null elements do not crash the quest logic', () => {
+  const t = task([null, obj({ requiredKeys: [null, [null, { name: 'Clé A' }]] }),
+    obj({ type: 'giveItem', foundInRaid: true, count: 1, items: [null, { id: 'i', name: 'I' }] })]);
+  t.taskRequirements = [null, { task: null, status: ['complete'] }];
+  const all = [t];
+  const ids = new Map(all.map(x => [x.id, x]));
+  assert.equal(questState(t, prog(), ids).state, 'available');
+  assert.equal(firNeeds(all, prog())[0].item.name, 'I');
+  assert.deepEqual(toBring(all, 'customs'), ['Clé A']);
+  assert.equal(mapScores(all, prog(), ids)[0].map, 'customs');
+  assert.deepEqual(completeWithPrereqs('tb', prog(), ids).completed, ['tb']);
+  assert.deepEqual(uncomplete('tb', prog({}, ['tb']), ids).completed, []);
 });

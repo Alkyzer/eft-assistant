@@ -37,7 +37,7 @@ export function render(root, ctx) {
         s === suggested ? h('span', { class: 'tag accent' }, 'Suggérée') : null))));
 
   const tasks = selected.tasks;
-  const bring = toBring(tasks);
+  const bring = toBring(tasks, selected.map);
 
   const objectivesCol = h('section', { class: 'raid-objectives', 'aria-labelledby': 'raid-obj-title' },
     h('h2', { id: 'raid-obj-title' }, 'Objectifs'),

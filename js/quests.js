@@ -7,7 +7,7 @@
 
 const lookup = (tasksById, id) => (tasksById instanceof Map ? tasksById.get(id) : tasksById?.[id]);
 
-const requires = (req, state) => Array.isArray(req.status) && req.status.includes(state);
+const requires = (req, state) => Boolean(req?.task?.id) && Array.isArray(req.status) && req.status.includes(state);
 // Exigence « terminer » (éventuellement « terminer ou échouer »).
 const needsComplete = req => requires(req, 'complete');
 // Exigence d'échec seul = choix exclusif (l'app ne suit pas les quêtes échouées).
@@ -25,6 +25,7 @@ export function questState(task, progress, tasksById) {
   }
   let exclusive = null;
   for (const req of task.taskRequirements || []) {
+    if (!req?.task?.id) continue;
     const name = req.task?.name ?? lookup(tasksById, req.task?.id)?.name ?? req.task?.id;
     if (isExclusive(req)) {
       const reason = `Choix exclusif avec « ${name} »`;
@@ -69,7 +70,7 @@ export function uncomplete(id, progress, tasks) {
 }
 
 const objectiveMaps = (task, o) => {
-  const m = (o.maps || []).map(x => x.normalizedName);
+  const m = (o.maps || []).map(x => x?.normalizedName).filter(Boolean);
   if (m.length) return m;
   return task.map?.normalizedName ? [task.map.normalizedName] : [];
 };
@@ -86,7 +87,7 @@ export function mapScores(tasks, progress, tasksById) {
   }
   for (const t of tasks) {
     if (!isActionable(questState(t, progress, tasksById).state)) continue;
-    const objs = (t.objectives || []).filter(o => !o.optional);
+    const objs = (t.objectives || []).filter(o => o && !o.optional);
     const perMap = new Map();
     for (const o of objs) {
       for (const m of new Set(objectiveMaps(t, o))) perMap.set(m, (perMap.get(m) || 0) + 1);
@@ -104,42 +105,79 @@ export function mapScores(tasks, progress, tasksById) {
     .map(({ map, count, tasks: ts }) => ({ map, count, tasks: ts }));
 }
 
+// Choix exclusif fermé : une quête exclusive avec celle-ci est déjà terminée.
+const isClosed = (task, done) => (task.taskRequirements || []).some(r => isExclusive(r) && done.has(r.task.id));
+
+const sameItems = (a, b) => {
+  const ids = x => (x.items || []).map(i => i.id).sort().join('|');
+  return ids(a) === ids(b);
+};
+
+const MAX_ALT_NAMES = 4;
+/** « un parmi : A, B, C » (liste tronquée au-delà de quelques noms). */
+export function oneOf(names, label = 'un parmi') {
+  const list = [...new Set(names)];
+  if (list.length <= 1) return list[0] ?? '';
+  const shown = list.slice(0, MAX_ALT_NAMES).join(', ');
+  const more = list.length > MAX_ALT_NAMES ? ` … (+${list.length - MAX_ALT_NAMES})` : '';
+  return `${label} : ${shown}${more}`;
+}
+
+/**
+ * Objets FIR à garder.
+ * - « trouver en raid N × X » (findItem) et « remettre N × X » (giveItem) sont deux objectifs
+ *   de la même quête : on ne compte que la remise (sauf findItem sans remise jumelle).
+ * - `items` d'un objectif = alternatives : une seule ligne « un parmi : A, B ».
+ * - Les quêtes fermées par un choix exclusif déjà fait sont ignorées.
+ */
 export function firNeeds(tasks, progress) {
   const byId = new Map(tasks.map(t => [t.id, t]));
   const done = new Set(progress.completed);
   const acc = new Map();
   for (const t of tasks) {
-    if (done.has(t.id)) continue;
+    if (done.has(t.id) || isClosed(t, done)) continue;
     if (t.factionName && t.factionName !== 'Any' && t.factionName !== progress.settings.faction) continue;
     const available = isActionable(questState(t, progress, byId).state);
-    for (const o of t.objectives || []) {
-      if (o.foundInRaid !== true || o.optional) continue;
-      for (const item of o.items || []) {
-        const e = acc.get(item.id) || { item, count: 0, tasks: [], urgent: false };
-        e.count += o.count ?? 1;
-        if (!e.tasks.includes(t.name)) e.tasks.push(t.name);
-        if (available) e.urgent = true;
-        acc.set(item.id, e);
-      }
+    const objs = (t.objectives || []).filter(o => o && o.foundInRaid === true && !o.optional);
+    for (const o of objs) {
+      if (o.type === 'findItem' && objs.some(g => g.type === 'giveItem' && sameItems(g, o))) continue;
+      const items = (o.items || []).filter(i => i?.id);
+      if (!items.length) continue;
+      const key = items.map(i => i.id).sort().join('|');
+      const item = items.length === 1 ? items[0] : { id: key, name: oneOf(items.map(i => i.name), 'Un parmi') };
+      const e = acc.get(key) || { item, count: 0, tasks: [], urgent: false, alternatives: items.length > 1 ? items : null };
+      e.count += o.count ?? 1;
+      if (!e.tasks.includes(t.name)) e.tasks.push(t.name);
+      if (available) e.urgent = true;
+      acc.set(key, e);
     }
   }
   return [...acc.values()].sort(
-    (a, b) => Number(b.urgent) - Number(a.urgent) || a.item.name.localeCompare(b.item.name, 'fr'),
+    (a, b) => Number(b.urgent) - Number(a.urgent) || String(a.item.name).localeCompare(String(b.item.name), 'fr'),
   );
 }
 
-const BRING_TYPES = new Set(['plantItem', 'mark', 'giveItem']);
+// Objets à apporter DANS le raid (les objets remis au marchand restent au menu).
+const BRING_TYPES = new Set(['plantItem', 'mark', 'useItem']);
 
-export function toBring(tasksOnMap) {
+/**
+ * « À emporter » pour un raid sur `map` : clés et objets des objectifs obligatoires de cette carte.
+ * Un groupe de clés (ou une liste d'objets) = alternatives → « une parmi : A, B ».
+ */
+export function toBring(tasks, map) {
   const out = new Set();
-  for (const t of tasksOnMap) {
-    for (const o of t.objectives || []) {
-      for (const group of o.requiredKeys || []) for (const k of group) out.add(k.name);
-      if (BRING_TYPES.has(o.type) && !o.foundInRaid) {
-        for (const i of o.items || []) out.add(i.name);
-        if (o.markerItem?.name) out.add(o.markerItem.name);
-        if (o.item?.name) out.add(o.item.name);
+  for (const t of tasks || []) {
+    for (const o of t?.objectives || []) {
+      if (!o || o.optional || !objectiveMaps(t, o).includes(map)) continue;
+      for (const group of o.requiredKeys || []) {
+        const names = (group || []).map(k => k?.name).filter(Boolean);
+        if (names.length) out.add(oneOf(names, 'une parmi'));
       }
+      if (!BRING_TYPES.has(o.type)) continue;
+      const items = (o.items || []).map(i => i?.name).filter(Boolean);
+      if (items.length) out.add(oneOf(items, 'un parmi'));
+      if (o.markerItem?.name) out.add(o.markerItem.name);
+      if (o.item?.name) out.add(o.item.name);
     }
   }
   return [...out];
