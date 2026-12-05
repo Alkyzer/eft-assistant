@@ -95,3 +95,80 @@ test('FolderWatcher reports newest only and swallows errors', async () => {
   assert.equal(got.length, 1);
   w.stop();
 });
+
+test('M2: exponent notation in coordinates and quaternion parses', () => {
+  const p = parseScreenshotName('2026-12-05[10-12]_1.5E+02, 2.1, -6.7e1_-4.371139E-08, 0.7071068, 1E-07, 0.7071068_14.52 (0).png');
+  assert.ok(p);
+  assert.equal(p.x, 150);
+  assert.equal(p.z, -67);
+  assert.ok(Math.abs(p.yaw - 90) < 1e-3);
+});
+
+function countingEnv(names) {
+  const stats = { getFile: 0 };
+  const files = new Map(names.map((n, i) => [n, i]));
+  let release = null;
+  const handle = {
+    gate: null,
+    async *values() {
+      for (const [name, lastModified] of files) {
+        if (handle.gate) await handle.gate;
+        yield { kind: 'file', name, getFile: async () => { stats.getFile++; return { lastModified }; } };
+      }
+    },
+  };
+  const ticks = new Set();
+  const timers = {
+    setInterval: fn => { ticks.add(fn); return fn; },
+    clearInterval: fn => { ticks.delete(fn); },
+  };
+  return { files, handle, stats, ticks, timers, hold: () => { handle.gate = new Promise(r => { release = r; }); }, release: () => { handle.gate = null; release(); } };
+}
+
+test('I4: start never stats files; a tick stats only new names', async () => {
+  const many = Array.from({ length: 500 }, (_, i) => N1.replace('123.45', String(i)));
+  const env = countingEnv(many);
+  const got = [];
+  const w = new FolderWatcher((p, n) => got.push(n), env.timers);
+  await w.start(env.handle);
+  assert.equal(env.stats.getFile, 0);
+  const tick = [...env.ticks][0];
+  await tick();
+  assert.equal(env.stats.getFile, 0);
+  assert.equal(got.length, 0);
+  const fresh = N1.replace('123.45', '9999');
+  env.files.set(fresh, 1e9);
+  await tick();
+  assert.deepEqual(got, [fresh]);
+  assert.equal(env.stats.getFile, 0, 'single new file: name is enough');
+  const a = N1.replace('123.45', '7001'), b = N1.replace('123.45', '7002');
+  env.files.set(b, 2e9); env.files.set(a, 1e9);
+  await tick();
+  assert.deepEqual(got, [fresh, b]);
+  assert.equal(env.stats.getFile, 2, 'only the two new files');
+  w.stop();
+});
+
+test('I4: concurrent starts leave exactly one interval', async () => {
+  const env = countingEnv([N1]);
+  const w = new FolderWatcher(() => {}, env.timers);
+  env.hold();
+  const first = w.start(env.handle);
+  const second = w.start(env.handle);
+  env.release();
+  assert.deepEqual(await Promise.all([first, second]), [false, true]);
+  assert.equal(env.ticks.size, 1);
+  w.stop();
+  assert.equal(env.ticks.size, 0);
+});
+
+test('I4: stop() during the initial scan cancels start', async () => {
+  const env = countingEnv([N1]);
+  const w = new FolderWatcher(() => {}, env.timers);
+  env.hold();
+  const p = w.start(env.handle);
+  w.stop();
+  env.release();
+  assert.equal(await p, false);
+  assert.equal(env.ticks.size, 0);
+});

@@ -2,10 +2,12 @@
 // Only file NAMES are read (never contents). Importable in Node: browser globals are
 // touched only inside functions, guarded.
 
+// Nombre C# float.ToString() : décimal ou notation exponentielle (-4.371139E-08).
+const NUM = '(-?\\d+(?:\\.\\d+)?(?:[eE][-+]?\\d+)?)';
 const NAME_RE = new RegExp(
   '^(?:(\\d{4}-\\d{2}-\\d{2})\\[(\\d{2})-(\\d{2})\\])?' +
-  '_?(-?\\d+(?:\\.\\d+)?), (-?\\d+(?:\\.\\d+)?), (-?\\d+(?:\\.\\d+)?)' +
-  '_(-?\\d+(?:\\.\\d+)?), (-?\\d+(?:\\.\\d+)?), (-?\\d+(?:\\.\\d+)?), (-?\\d+(?:\\.\\d+)?)_'
+  `_?${NUM}, ${NUM}, ${NUM}` +
+  `_${NUM}, ${NUM}, ${NUM}, ${NUM}_`
 );
 
 /**
@@ -59,6 +61,14 @@ async function loadHandle() {
 
 const POLL_MS = 1500;
 
+/**
+ * Surveille un dossier de captures : seuls les NOMS sont lus.
+ * - start() mémorise les noms déjà présents (aucun getFile) ;
+ * - chaque tick ne regarde que les noms nouveaux ; getFile() n'est appelé que pour eux
+ *   (départager plusieurs captures nouvelles), jamais pour tout le dossier ;
+ * - un compteur de génération annule un start() en cours quand stop() ou un autre start()
+ *   arrive : un seul intervalle actif à la fois.
+ */
 export class FolderWatcher {
   /**
    * @param {(parsed: object, fileName: string) => void} onShot
@@ -70,7 +80,8 @@ export class FolderWatcher {
     this._clearInterval = opts.clearInterval ?? (t => clearInterval(t));
     this._timer = null;
     this._busy = false;
-    this._newest = 0;
+    this._gen = 0;
+    this._seen = new Set();
   }
 
   /** Must be called from a user gesture. */
@@ -94,51 +105,67 @@ export class FolderWatcher {
     return true;
   }
 
-  /** Record the newest existing file, then poll. Exported for tests. */
+  /**
+   * Record the names already in the folder, then poll. Exported for tests.
+   * @returns {Promise<boolean>} false if a later start()/stop() superseded this call
+   */
   async start(handle) {
     this.stop();
-    this._handle = handle;
-    this._busy = false;
-    this._newest = 0;
+    const gen = this._gen;
+    const seen = new Set();
     try {
       for await (const e of handle.values()) {
-        if (e.kind !== 'file') continue;
-        const f = await e.getFile();
-        if (f.lastModified > this._newest) this._newest = f.lastModified;
+        if (gen !== this._gen) return false;
+        if (e.kind === 'file') seen.add(e.name);
       }
     } catch (err) {
       console.warn('FolderWatcher: initial scan failed', err);
     }
+    if (gen !== this._gen) return false;
+    this._handle = handle;
+    this._seen = seen;
+    this._busy = false;
     this._timer = this._setInterval(() => this._tick(), POLL_MS);
+    return true;
   }
 
   async _tick() {
     if (this._busy || !this._handle) return;
+    const gen = this._gen;
+    const handle = this._handle;
     this._busy = true;
     try {
-      let best = null;
-      for await (const e of this._handle.values()) {
-        if (e.kind !== 'file') continue;
+      const fresh = [];
+      for await (const e of handle.values()) {
+        if (e.kind !== 'file' || this._seen.has(e.name)) continue;
+        this._seen.add(e.name);
         const parsed = parseScreenshotName(e.name);
-        if (!parsed) continue;
-        const f = await e.getFile();
-        if (f.lastModified > this._newest && (!best || f.lastModified > best.t)) {
-          best = { t: f.lastModified, parsed, name: e.name };
+        if (parsed) fresh.push({ e, parsed });
+      }
+      if (gen !== this._gen || !fresh.length) return;
+      let best = fresh[fresh.length - 1];
+      if (fresh.length > 1) {
+        let bestT = -Infinity;
+        for (const c of fresh) {
+          let t = 0;
+          try { t = (await c.e.getFile()).lastModified; } catch { /* fichier disparu */ }
+          if (t >= bestT) { bestT = t; best = c; }
         }
       }
-      if (best) {
-        this._newest = best.t;
-        this.onShot(best.parsed, best.name);
-      }
+      if (gen !== this._gen) return;
+      this.onShot(best.parsed, best.e.name);
     } catch (err) {
       console.warn('FolderWatcher: poll failed', err);
     } finally {
-      this._busy = false;
+      if (gen === this._gen) this._busy = false;
     }
   }
 
   stop() {
+    this._gen++;
     if (this._timer !== null) this._clearInterval(this._timer);
     this._timer = null;
+    this._handle = null;
+    this._busy = false;
   }
 }
