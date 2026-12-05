@@ -1,5 +1,7 @@
 import { exportCode, importCode } from '../progress.js';
 import { h } from '../dom.js';
+import { isWatchSupported } from '../screenshot.js';
+import { startWatch, getStatus, onStatus, statusText } from '../locator.js';
 
 function select(id, label, value, options, onchange) {
   return h('div', { class: 'field' },
@@ -60,6 +62,16 @@ export function render(root, ctx) {
     },
   }, 'Importer');
 
+  const supported = isWatchSupported();
+  const shotBtn = h('button', {
+    id: 'screenshot-folder-btn', class: 'btn', type: 'button', disabled: !supported,
+    onclick: () => startWatch(),
+  }, 'Dossier de captures');
+  const shotStatus = h('p', { class: 'small muted', role: 'status' });
+  const showStatus = st => { shotStatus.textContent = statusText(st); shotBtn.disabled = !supported || st === 'pending'; };
+  showStatus(getStatus());
+  const off = onStatus(showStatus);
+
   root.append(
     h('h1', { class: 'view-title' }, 'Réglages'),
     h('div', { class: 'settings-grid' },
@@ -78,6 +90,7 @@ export function render(root, ctx) {
       h('section', { class: 'panel', 'aria-labelledby': 'set-shots' },
         h('h2', { id: 'set-shots' }, 'Dossier de captures'),
         h('p', { class: 'small muted' }, 'Le site lit uniquement le nom des captures d’écran pour te situer sur la carte.'),
-        h('button', { id: 'screenshot-folder-btn', class: 'btn', type: 'button', disabled: true, title: 'Disponible avec la carte' },
-          'Dossier de captures'))));
+        h('p', { class: 'small muted' }, 'Choisis le dossier Documents\\Escape from Tarkov\\Screenshots : chaque nouvelle capture ouvre la carte à ta position.'),
+        shotBtn, shotStatus)));
+  return () => off();
 }

@@ -15,6 +15,8 @@
  *     dataLabel,     // « Données du JJ/MM HH:MM » (+ « (hors ligne) » / « (incomplètes) »)
  *     toast(msg),    // message bref (aria-live)
  *   }
+ * `params.position` : dernière capture placée ({ map, x, y, z, yaw, time, name }), posée par
+ * js/locator.js via `go('#carte', { map, position })`.
  * Cycle de vie (voir js/lifecycle.js) : `render(root, ctx)` peut renvoyer rien,
  * une fonction `cleanup`, ou `{ cleanup?(), update?(ctx) }`.
  *   - changement d'onglet : `cleanup()` de l'ancienne vue, `root` vidé, nouveau `render` ;
@@ -25,6 +27,7 @@ import { loadProgress, saveProgress } from './progress.js';
 import { loadData } from './api.js';
 import { dataLabel } from './dom.js';
 import { createViewHost } from './lifecycle.js';
+import { initLocator } from './locator.js';
 import * as raid from './views/raid.js';
 import * as map from './views/map.js';
 import * as quests from './views/quests.js';
@@ -167,4 +170,11 @@ document.querySelector('.skip').addEventListener('click', e => {
   $('view').focus();
 });
 $('retry').addEventListener('click', boot);
+initLocator({
+  toast,
+  currentMap: () => state.params.map,
+  mapNames: () => (state.data?.maps || []).map(m => m.normalizedName),
+  // Une capture reçue ouvre la carte, quel que soit l'onglet affiché.
+  show: (map, position) => { if (state.data) go('#carte', { map, position }); },
+});
 boot();
