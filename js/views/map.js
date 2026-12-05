@@ -579,7 +579,7 @@ export function render(root, ctxIn) {
     const zones = questZones(ctx.data.tasks, curName, ctx.progress, ctx.tasksById);
     for (const z of zones) {
       L.marker(toLatLng(z.position), { icon: dotIcon(L, 'mk-quest', 26), title: z.task.name, alt: z.task.name })
-        .bindTooltip(h('span', {}, z.task.name), { permanent: true, direction: 'right', offset: [10, 0], className: 'quest-label' })
+        .bindTooltip(h('span', {}, z.task.name), { direction: 'right', offset: [10, 0], className: 'quest-label' })
         .bindPopup(popup(h('strong', {}, z.task.name), h('span', {}, z.objective.description || '')))
         .addTo(groups.quests);
     }
