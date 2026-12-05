@@ -13,6 +13,22 @@ const REQ_LABEL = { loyaltyLevel: 'niveau de fidélité', reputation: 'réputati
 // Conservés entre deux rendus (cocher une quête re-rend la vue).
 const ui = { filter: 'available', trader: '', search: '' };
 
+const nf = n => Number(n).toLocaleString('fr-FR');
+const standing = n => Number(n).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: 'always' });
+
+/** Résumé compact des récompenses principales, ou '' s'il n'y en a pas. */
+export function rewardsText(t) {
+  const r = t.finishRewards || {};
+  const parts = [];
+  if (t.experience > 0) parts.push(`${nf(t.experience)} XP`);
+  for (const s of r.traderStanding || []) if (s?.trader?.name) parts.push(`${s.trader.name} ${standing(s.standing)}`);
+  for (const i of r.items || []) if (i?.item?.name) parts.push(`${nf(i.count ?? 1)}× ${i.item.name}`);
+  for (const o of r.offerUnlock || []) {
+    if (o?.item?.name) parts.push(`Achat débloqué : ${o.item.name}${o.trader?.name ? ` (${o.trader.name} NF${o.level})` : ''}`);
+  }
+  return parts.join(' · ');
+}
+
 const safeUrl = u => (typeof u === 'string' && /^https:\/\//i.test(u) ? u : null);
 
 function card(t, st, ctx) {
@@ -27,6 +43,7 @@ function card(t, st, ctx) {
   const meta = [t.trader?.name, `niv. ${t.minPlayerLevel ?? 1}`, t.factionName && t.factionName !== 'Any' ? t.factionName : null,
     t.kappaRequired ? 'Kappa' : null].filter(Boolean).join(' · ');
 
+  const rewards = rewardsText(t);
   const done = st.state === 'done';
   const action = done
     ? h('button', {
@@ -59,6 +76,7 @@ function card(t, st, ctx) {
         o.description, o.optional ? h('span', { class: 'muted small' }, ' (facultatif)') : null))),
     prereqs.length ? h('p', { class: 'small' }, h('span', { class: 'muted' }, 'Prérequis : '), prereqs.join(', ')) : null,
     traderReqs.length ? h('p', { class: 'small' }, h('span', { class: 'muted' }, 'Marchand (indicatif) : '), traderReqs.join(', ')) : null,
+    rewards ? h('p', { class: 'small rewards' }, h('span', { class: 'muted' }, 'Récompenses : '), rewards) : null,
     h('div', { class: 'actions' },
       action,
       wiki ? h('a', { class: 'btn ghost', href: wiki, target: '_blank', rel: 'noopener' }, 'Wiki ↗') : null));

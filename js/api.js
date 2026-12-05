@@ -7,7 +7,8 @@ const KEYS = `requiredKeys { name }`;
 
 function tasksFragment(gameMode) {
   return `tasks(lang: fr, gameMode: ${gameMode}) {
-    id name minPlayerLevel factionName kappaRequired wikiLink
+    id name minPlayerLevel factionName kappaRequired wikiLink experience
+    finishRewards { items { count item { name } } traderStanding { trader { name } standing } offerUnlock { trader { name } level item { name } } }
     trader { name }
     map { normalizedName }
     taskRequirements { task { id name } status }

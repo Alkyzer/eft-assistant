@@ -15,11 +15,16 @@
  *     dataLabel,     // « Données du JJ/MM HH:MM » (+ « (hors ligne) » / « (incomplètes) »)
  *     toast(msg),    // message bref (aria-live)
  *   }
- * `root` est vidé avant chaque rendu.
+ * Cycle de vie (voir js/lifecycle.js) : `render(root, ctx)` peut renvoyer rien,
+ * une fonction `cleanup`, ou `{ cleanup?(), update?(ctx) }`.
+ *   - changement d'onglet : `cleanup()` de l'ancienne vue, `root` vidé, nouveau `render` ;
+ *   - nouveau rendu du même onglet (setProgress, go(même hash, params)) : `update(ctx)`
+ *     si la vue le fournit, sinon `cleanup()` puis reconstruction complète.
  */
 import { loadProgress, saveProgress } from './progress.js';
 import { loadData } from './api.js';
 import { dataLabel } from './dom.js';
+import { createViewHost } from './lifecycle.js';
 import * as raid from './views/raid.js';
 import * as map from './views/map.js';
 import * as quests from './views/quests.js';
@@ -45,8 +50,8 @@ const state = {
   mapNames: new Map(),
   progress: loadProgress(storage),
   params: {},
-  rendered: null,
 };
+const host = createViewHost($('view'));
 
 async function fetchData(gameMode) {
   if (!DEMO) return loadData({ gameMode });
@@ -108,11 +113,9 @@ function render() {
   // Conserver le focus sur un élément équivalent après re-rendu.
   const active = document.activeElement;
   const focusKey = root.contains(active) ? active?.dataset?.focusKey : null;
-  const sameTab = state.rendered === tab;
-  root.replaceChildren();
-  VIEWS[tab].render(root, ctx());
-  state.rendered = tab;
-  if (focusKey) root.querySelector(`[data-focus-key="${CSS.escape(focusKey)}"]`)?.focus();
+  const sameTab = host.key === tab;
+  const how = host.show(tab, VIEWS[tab], ctx());
+  if (how === 'mount' && focusKey) root.querySelector(`[data-focus-key="${CSS.escape(focusKey)}"]`)?.focus();
   if (!sameTab) window.scrollTo(0, 0);
 }
 
@@ -156,7 +159,12 @@ async function boot() {
 }
 
 window.addEventListener('hashchange', () => {
-  if (state.data) render();
+  // Ignorer les ancres qui ne sont pas des onglets (ex. lien d'évitement).
+  if (state.data && (location.hash === '' || VIEWS[location.hash])) render();
+});
+document.querySelector('.skip').addEventListener('click', e => {
+  e.preventDefault();
+  $('view').focus();
 });
 $('retry').addEventListener('click', boot);
 boot();
