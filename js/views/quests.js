@@ -1,5 +1,6 @@
 import { questState, completeWithPrereqs, uncomplete } from '../quests.js';
 import { h, fold } from '../dom.js';
+import { loyaltyBanner } from './ll-hint.js';
 
 const FILTERS = [
   ['available', 'Disponibles'],
@@ -40,7 +41,7 @@ function card(t, st, ctx) {
   const traderReqs = (t.traderRequirements || []).map(r =>
     `${r.trader?.name ?? '?'} : ${REQ_LABEL[r.requirementType] ?? r.requirementType} ${r.value}`);
   const wiki = safeUrl(t.wikiLink);
-  const meta = [t.trader?.name, `niv. ${t.minPlayerLevel ?? 1}`, t.factionName && t.factionName !== 'Any' ? t.factionName : null,
+  const meta = [t.trader?.name, t.minPlayerLevel > 1 ? `niv. ${t.minPlayerLevel}` : null, t.factionName && t.factionName !== 'Any' ? t.factionName : null,
     t.kappaRequired ? 'Kappa' : null].filter(Boolean).join(' · ');
 
   const rewards = rewardsText(t);
@@ -114,6 +115,7 @@ export function render(root, ctx) {
 
   root.append(
     h('h1', { class: 'view-title' }, 'Quêtes'),
+    loyaltyBanner(ctx),
     h('div', { class: 'quest-tools' },
       h('div', { class: 'chips', role: 'group', 'aria-label': 'Filtrer par état' }, filterBtns),
       h('div', { class: 'tool-row' },

@@ -62,7 +62,7 @@ function converters(dict) {
   });
   const taskReq = r => {
     const id = r?.task?.id;
-    if (!id || !dict.taskNames.has(id)) return null; // quête inconnue (ou désactivée) : jamais satisfaisable
+    if (!id || !dict.taskNames.has(id)) return null; // quête inconnue (ou désactivée) : exigence retirée (filter(Boolean)), donc considérée comme remplie
     return { task: { id, name: dict.taskNames.get(id) }, status: Array.isArray(r.status) ? r.status : ['complete'] };
   };
   // Champs d'objectif compris par l'app ; les autres (usingWeapon, exitStatus…) sont ignorés.

@@ -16,7 +16,10 @@ const isExclusive = req => requires(req, 'failed') && !requires(req, 'complete')
 /** Clé d'un marchand pour `settings.loyalty` : son id, à défaut son nom. */
 export const traderKey = trader => trader?.id || trader?.name || '';
 
-/** Niveau de fidélité (1–4) saisi pour ce marchand ; 1 par défaut. */
+// Exigence de niveau de fidélité : « loyaltyLevel » (app/JSON converti) ou « level » (GraphQL, overlay).
+const isLoyaltyReq = r => r?.requirementType === 'loyaltyLevel' || r?.requirementType === 'level';
+
+/** Niveau de fidélité (1–4) saisi dans les Réglages pour ce marchand ; 1 par défaut. */
 export function loyaltyOf(progress, trader) {
   const l = progress?.settings?.loyalty;
   if (!l || typeof l !== 'object') return 1;
@@ -24,15 +27,34 @@ export function loyaltyOf(progress, trader) {
   return Number.isFinite(v) ? v : 1;
 }
 
-// Exigence de niveau de fidélité : « loyaltyLevel » (app/JSON converti) ou « level » (GraphQL, overlay).
-const isLoyaltyReq = r => r?.requirementType === 'loyaltyLevel' || r?.requirementType === 'level';
+/**
+ * Niveau minimum déduit des quêtes terminées : le plus haut LL exigé chez ce marchand
+ * par une quête déjà faite (1 si aucune). `tasksById` : Map ou objet id → quête.
+ */
+export function minLoyaltyFromQuests(progress, trader, tasksById) {
+  let min = 1;
+  for (const id of progress?.completed || []) {
+    for (const r of lookup(tasksById, id)?.traderRequirements || []) {
+      if (!isLoyaltyReq(r) || !r.trader) continue;
+      const same = (trader?.id && r.trader.id === trader.id) || (trader?.name && r.trader.name === trader.name);
+      const need = Number(r.value);
+      if (same && Number.isFinite(need) && need > min) min = need;
+    }
+  }
+  return min;
+}
+
+/** Niveau de fidélité effectif : max(réglage, minimum déduit des quêtes terminées). */
+export function effectiveLoyalty(progress, trader, tasksById) {
+  return Math.max(loyaltyOf(progress, trader), tasksById ? minLoyaltyFromQuests(progress, trader, tasksById) : 1);
+}
 
 /** Premier niveau de fidélité manquant, ou null. */
-function missingLoyalty(task, progress) {
+function missingLoyalty(task, progress, tasksById) {
   for (const r of task.traderRequirements || []) {
     if (!isLoyaltyReq(r) || !r.trader) continue;
     const need = Number(r.value);
-    if (Number.isFinite(need) && loyaltyOf(progress, r.trader) < need) return { need, name: r.trader.name ?? r.trader.id ?? '?' };
+    if (Number.isFinite(need) && effectiveLoyalty(progress, r.trader, tasksById) < need) return { need, name: r.trader.name ?? r.trader.id ?? '?' };
   }
   return null;
 }
@@ -48,7 +70,7 @@ export function traderList(tasks) {
   return [...byKey.values()].sort((a, b) => a.name.localeCompare(b.name, 'fr'));
 }
 
-export function questState(task, progress, tasksById) {
+export function questState(task, progress, tasksById, { ignoreLoyalty = false } = {}) {
   const done = new Set(progress.completed);
   if (done.has(task.id)) return { state: 'done', reason: '' };
   const { level, faction } = progress.settings;
@@ -58,7 +80,7 @@ export function questState(task, progress, tasksById) {
   if (task.minPlayerLevel > level) {
     return { state: 'blocked', reason: `Niveau ${task.minPlayerLevel} requis` };
   }
-  const ll = missingLoyalty(task, progress);
+  const ll = ignoreLoyalty ? null : missingLoyalty(task, progress, tasksById);
   if (ll) return { state: 'blocked', reason: `LL ${ll.need} requis chez ${ll.name}` };
   let exclusive = null;
   for (const req of task.taskRequirements || []) {
@@ -73,6 +95,28 @@ export function questState(task, progress, tasksById) {
     }
   }
   return exclusive || { state: 'available', reason: '' };
+}
+
+/** Aucun niveau de fidélité n'a jamais été saisi dans les Réglages. */
+export const loyaltyUnset = progress => {
+  const l = progress?.settings?.loyalty;
+  return !l || typeof l !== 'object' || Object.keys(l).length === 0;
+};
+
+/**
+ * Nombre de quêtes bloquées uniquement par un niveau de fidélité, si `settings.loyalty`
+ * n'a jamais été saisi ; 0 sinon (pas de bandeau à afficher).
+ */
+export function loyaltyHintCount(tasks, progress, tasksById) {
+  if (!loyaltyUnset(progress)) return 0;
+  let n = 0;
+  for (const t of tasks || []) {
+    const st = questState(t, progress, tasksById);
+    if (st.state !== 'blocked' || !st.reason.startsWith('LL ')) continue;
+    const without = questState(t, progress, tasksById, { ignoreLoyalty: true }).state;
+    if (without === 'available' || without === 'exclusive') n++;
+  }
+  return n;
 }
 
 export function completeWithPrereqs(id, progress, tasksById) {

@@ -214,3 +214,39 @@ test('GraphQL query asks for trader ids', async () => {
   assert.match(q, /trader \{ id name \} map/);
   assert.match(q, /traderRequirements \{ trader \{ id name \} requirementType compareMethod value \}/);
 });
+
+test('effective loyalty = max(setting, highest LL required by a completed quest of that trader)', async () => {
+  const { questState, effectiveLoyalty, minLoyaltyFromQuests } = await import('../js/quests.js');
+  const P = { id: 'P', name: 'Prapor' };
+  const mk = (id, ll, type = 'level') => ({ id, name: id, minPlayerLevel: 1, trader: P, taskRequirements: [],
+    traderRequirements: [{ trader: P, requirementType: type, value: ll }] });
+  const done = mk('done3', 3);
+  const next = mk('next3', 3);
+  const next4 = mk('next4', 4);
+  const ids = new Map([done, next, next4].map(t => [t.id, t]));
+  const prog = (loyalty, completed) => ({ completed, settings: { level: 20, faction: 'USEC', gameMode: 'regular', ...(loyalty ? { loyalty } : {}) } });
+
+  assert.equal(questState(next, prog(undefined, []), ids).state, 'blocked');
+  assert.equal(questState(next, prog(undefined, ['done3']), ids).state, 'available');
+  assert.equal(questState(next4, prog(undefined, ['done3']), ids).state, 'blocked');
+  assert.equal(minLoyaltyFromQuests(prog(undefined, ['done3']), P, ids), 3);
+  assert.equal(effectiveLoyalty(prog({ P: 4 }, ['done3']), P, ids), 4);
+  assert.equal(questState(next4, prog({ P: 4 }, ['done3']), ids).state, 'available');
+  assert.equal(effectiveLoyalty(prog({ P: 1 }, ['done3']), { id: 'x', name: 'Prapor' }, ids), 3);
+});
+
+test('loyaltyHintCount: only LL-only blocked quests, only when loyalty never set', async () => {
+  const { loyaltyHintCount } = await import('../js/quests.js');
+  const P = { id: 'P', name: 'Prapor' };
+  const ll = { id: 'll', name: 'll', trader: P, taskRequirements: [], traderRequirements: [{ trader: P, requirementType: 'level', value: 2 }] };
+  const llPre = { id: 'llp', name: 'llp', trader: P, traderRequirements: [{ trader: P, requirementType: 'level', value: 2 }],
+    taskRequirements: [{ task: { id: 'zz' }, status: ['complete'] }] };
+  const free = { id: 'f', name: 'f', trader: P, taskRequirements: [], traderRequirements: [] };
+  const tasks = [ll, llPre, free];
+  const ids = new Map(tasks.map(t => [t.id, t]));
+  const prog = loyalty => ({ completed: [], settings: { level: 20, faction: 'USEC', gameMode: 'regular', ...(loyalty ? { loyalty } : {}) } });
+  assert.equal(loyaltyHintCount(tasks, prog(), ids), 1);
+  assert.equal(loyaltyHintCount(tasks, prog({}), ids), 1);
+  assert.equal(loyaltyHintCount(tasks, prog({ P: 2 }), ids), 0);
+  assert.equal(loyaltyHintCount([free], prog(), ids), 0);
+});

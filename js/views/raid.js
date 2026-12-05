@@ -1,12 +1,13 @@
 import { mapScores, questState, toBring } from '../quests.js';
 import { h, objectiveMaps } from '../dom.js';
+import { loyaltyBanner } from './ll-hint.js';
 
 const plural = (n, one, many) => `${n} ${n > 1 ? many : one}`;
 
 export function render(root, ctx) {
   const { data, progress, tasksById } = ctx;
   const scores = mapScores(data.tasks, progress, tasksById);
-  root.append(h('h1', { class: 'view-title' }, 'Prochain raid'));
+  root.append(h('h1', { class: 'view-title' }, 'Prochain raid'), loyaltyBanner(ctx));
 
   if (!scores.length) {
     root.append(

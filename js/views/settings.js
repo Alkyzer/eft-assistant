@@ -1,5 +1,5 @@
 import { exportCode, importCode, MIN_LOYALTY, MAX_LOYALTY } from '../progress.js';
-import { traderList, loyaltyOf } from '../quests.js';
+import { traderList, loyaltyOf, minLoyaltyFromQuests } from '../quests.js';
 import { h } from '../dom.js';
 import { isWatchSupported } from '../screenshot.js';
 import { startWatch, getStatus, onStatus, statusText } from '../locator.js';
@@ -21,10 +21,18 @@ function loyaltySection(ctx, setSettings) {
     h('h2', { id: 'set-loyalty' }, 'Fidélité des marchands'),
     h('p', { class: 'small muted' }, 'Niveau de fidélité (LL) atteint chez chaque marchand : les quêtes qui demandent plus sont bloquées.'),
     traders.length
-      ? h('div', { class: 'll-grid' }, traders.map((t, i) => select(`set-ll-${i}`, t.name,
-        String(loyaltyOf(progress, { id: t.key, name: t.name })), LL_OPTIONS,
-        v => setSettings({ loyalty: { ...(progress.settings.loyalty || {}), [t.key]: Number(v) } }),
-        { 'data-trader': t.key })))
+      ? h('div', { class: 'll-grid' }, traders.map((t, i) => {
+        const trader = { id: t.key, name: t.name };
+        const min = minLoyaltyFromQuests(progress, trader, ctx.tasksById);
+        const field = select(`set-ll-${i}`, t.name,
+          String(loyaltyOf(progress, trader)), LL_OPTIONS,
+          v => setSettings({ loyalty: { ...(progress.settings.loyalty || {}), [t.key]: Number(v) } }),
+          { 'data-trader': t.key });
+        if (min > loyaltyOf(progress, trader)) {
+          field.append(h('span', { class: 'small muted ll-min', 'data-ll-min': t.key }, `(au moins ${min} d’après tes quêtes)`));
+        }
+        return field;
+      }))
       : h('p', { class: 'small muted' }, 'Aucun marchand dans les données.'));
 }
 
