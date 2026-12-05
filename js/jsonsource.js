@@ -40,6 +40,27 @@ const REQ_TYPE = { level: 'loyaltyLevel' };
 // Types dont GraphQL expose `items` (TaskObjectiveItem, et useAny pour useItem).
 const ITEM_TYPES = new Set(['giveItem', 'findItem', 'plantItem', 'sellItem']);
 
+/**
+ * Forme d'une carte (identique pour GraphQL — MAPS_QUERY — et pour ce secours JSON) :
+ * ```
+ * {
+ *   id, name, normalizedName,
+ *   extracts: [{ id, name, faction, position, switches: [{ name }], transferItem: { count, item: { id, name, shortName } } | null }],
+ *   spawns: [{ position, sides, categories }],
+ *   // Calques de raid (chaque tableau peut être vide ; un vieux cache peut ne pas les avoir) :
+ *   transits: [{ description, map: { normalizedName } | null, position }],          // map = carte d'arrivée
+ *   locks: [{ lockType: 'door'|'trunk'|…, key: { id, name, shortName } | null, needsPower, position }],
+ *   bosses: [{ boss: { name, normalizedName }, spawnChance,                         // chances entre 0 et 1
+ *              spawnLocations: [{ name, chance, positions? }],                      // positions : JSON seulement
+ *              escorts: [{ boss: { name, normalizedName }, amount: [{ count, chance }] }] }],
+ *   hazards: [{ hazardType: 'minefield'|'sniper'|…, name, position }],
+ *   switches: [{ name, position }],                                                  // leviers / interrupteurs
+ *   stationaryWeapons: [{ stationaryWeapon: { name, shortName } | null, position }],
+ * }
+ * ```
+ * Positions : `{ x, y, z }` du jeu, ou null. Noms en français (maps_fr / items_fr), à défaut
+ * anglais puis la clé brute.
+ */
 export function convertJsonData(raw) {
   const tasksData = raw?.tasks?.data;
   const mapsData = raw?.maps?.data;
@@ -132,6 +153,17 @@ export function convertJsonData(raw) {
     objectives: values(t.objectives).filter(Boolean).map(objective),
   }));
 
+  // Boss / escortes : data.mobs { id: { name: "<clé maps_fr>", normalizedName } }.
+  const mobs = mapsData?.mobs && typeof mapsData.mobs === 'object' ? mapsData.mobs : {};
+  const mob = id => ({ name: tMap(mobs[id]?.name ?? id), normalizedName: mobs[id]?.normalizedName ?? id });
+  // Armes fixes : data.stationaryWeapons { id: { name: "<id> Name", shortName: "<id> ShortName" } }.
+  const weapons = mapsData?.stationaryWeapons && typeof mapsData.stationaryWeapons === 'object' ? mapsData.stationaryWeapons : {};
+  const weapon = id => (id == null ? null : {
+    name: tMap(weapons[id]?.name ?? `${id} Name`),
+    shortName: tMap(weapons[id]?.shortName ?? `${id} ShortName`),
+  });
+  const pos = p => p ?? null;
+
   const maps = mapList.map(m => {
     const switches = new Map(values(m.switches).filter(s => s?.id).map(s => [s.id, tMap(s.name)]));
     return {
@@ -146,8 +178,31 @@ export function convertJsonData(raw) {
         switches: values(e.switches).filter(id => switches.has(id)).map(id => ({ name: switches.get(id) })),
         transferItem: e.transferItem ? { count: e.transferItem.count, item: item(e.transferItem.item) } : null,
       })),
-      transits: values(m.transits).map(x => ({ description: tMap(x.description), position: x.position ?? null })),
+      transits: values(m.transits).filter(Boolean).map(x => ({
+        description: tMap(x.description), map: mapRef(x.map), position: pos(x.position),
+      })),
       spawns: values(m.spawns).map(s => ({ position: s.position ?? null, sides: s.sides, categories: s.categories })),
+      locks: values(m.locks).filter(Boolean).map(x => ({
+        lockType: x.lockType ?? null, key: item(x.key), needsPower: Boolean(x.needsPower), position: pos(x.position),
+      })),
+      bosses: values(m.bosses).filter(b => b?.mob).map(b => ({
+        boss: mob(b.mob),
+        spawnChance: b.spawnChance,
+        spawnLocations: values(b.spawnLocations).filter(Boolean).map(l => ({
+          name: tMap(l.name), chance: l.chance, positions: values(l.positions).filter(Boolean),
+        })),
+        escorts: values(b.escorts).filter(e => e?.mob).map(e => ({
+          boss: mob(e.mob),
+          amount: values(e.amount).filter(Boolean).map(a => ({ count: a.count, chance: a.chance })),
+        })),
+      })),
+      hazards: values(m.hazards).filter(Boolean).map(x => ({
+        hazardType: x.hazardType ?? null, name: tMap(x.name), position: pos(x.position),
+      })),
+      switches: values(m.switches).filter(Boolean).map(x => ({ name: tMap(x.name), position: pos(x.position) })),
+      stationaryWeapons: values(m.stationaryWeapons).filter(Boolean).map(x => ({
+        stationaryWeapon: weapon(x.stationaryWeapon), position: pos(x.position),
+      })),
     };
   });
 

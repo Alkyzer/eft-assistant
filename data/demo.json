@@ -28,7 +28,33 @@
       {"id":"ex-c1","name":"Passage de la ZB-1011","faction":"pmc","position":{"x":-300,"y":4,"z":-200},"switches":[]},
       {"id":"ex-c2","name":"Pont de Crossroads","faction":"shared","position":{"x":600,"y":3,"z":150},"switches":[],"transferItem":{"count":5000,"item":{"id":"5449016a4bdc2d6f028b456f","name":"Roubles","shortName":"RUB"}}},
       {"id":"ex-c3","name":"Trou dans la clôture","faction":"scav","position":{"x":50,"y":2,"z":-250},"switches":[{"name":"Interrupteur du générateur"}]}
-    ],"spawns":[]},
+    ],"spawns":[],
+    "transits":[
+      {"description":"Transit vers la base militaire","map":{"normalizedName":"reserve"},"position":{"x":650.64,"y":1.59,"z":124.94}},
+      {"description":"Transit vers l'usine","map":{"normalizedName":"factory"},"position":{"x":354.31,"y":2.31,"z":-190.1}}
+    ],
+    "locks":[
+      {"lockType":"door","key":{"id":"5913915886f774123603c392","name":"Clé du poste de contrôle militaire des douanes","shortName":"Poste contrôle"},"needsPower":false,"position":{"x":577.73,"y":0.79,"z":4.09}},
+      {"lockType":"door","key":{"id":"5780cf7f2459777de4559322","name":"Clé de la chambre 314 du dortoir (marquée)","shortName":"314 marquée"},"needsPower":false,"position":{"x":182.4,"y":4.2,"z":161.3}},
+      {"lockType":"door","key":{"id":"59e3639286f7741777737013","name":"Clé de la chambre 220 du dortoir","shortName":"220"},"needsPower":false,"position":{"x":188.9,"y":4.2,"z":158.6}},
+      {"lockType":"door","key":{"id":"5a0ee30786f774023b6ee08f","name":"Clé de l'entrepôt de la ZB-013","shortName":"ZB-013"},"needsPower":true,"position":{"x":356.05,"y":2.34,"z":-14.57}},
+      {"lockType":"trunk","key":{"id":"5937ee6486f77408994ba448","name":"Clé des engins de chantier","shortName":"Engins"},"needsPower":false,"position":{"x":101.82,"y":3.45,"z":-5.55}}
+    ],
+    "bosses":[
+      {"boss":{"name":"Reshala","normalizedName":"reshala"},"spawnChance":0.6,"spawnLocations":[{"name":"Dortoirs","chance":0.33,"positions":[]},{"name":"Nouvelle station-service","chance":0.33,"positions":[]},{"name":"Forteresse","chance":0.33,"positions":[{"x":125.18,"y":1.32,"z":-146.14},{"x":103.17,"y":1.21,"z":-114.62}]}],"escorts":[{"boss":{"name":"Garde de Reshala","normalizedName":"reshala-guard"},"amount":[{"count":2,"chance":0.25},{"count":3,"chance":0.25},{"count":4,"chance":0.5}]}]},
+      {"boss":{"name":"Partisan","normalizedName":"partisan"},"spawnChance":0.25,"spawnLocations":[],"escorts":[]}
+    ],
+    "hazards":[
+      {"hazardType":"minefield","name":"Mine terrestre","position":{"x":51.1,"y":-8.6,"z":187.3}},
+      {"hazardType":"sniper","name":"Sniper","position":{"x":139.31,"y":10.48,"z":-247.53}}
+    ],
+    "switches":[
+      {"name":"Interrupteur d'alimentation ZB-013","position":{"x":352.23,"y":2.61,"z":-40.81}}
+    ],
+    "stationaryWeapons":[
+      {"stationaryWeapon":{"name":"Mitrailleuse NSV \"Utyos\" 12,7 x 108 mm","shortName":"NSV \"Utyos\""},"position":{"x":188.57,"y":8.49,"z":-111.26}},
+      {"stationaryWeapon":{"name":"Lance-grenades automatique AGS-30 30 x 29 mm","shortName":"AGS-30"},"position":{"x":192.51,"y":8.6,"z":-100.2}}
+    ]},
     {"id":"map-woods","name":"Bois","normalizedName":"woods","extracts":[
       {"id":"ex-w1","name":"Sortie ZB-016","faction":"pmc","position":{"x":-600,"y":5,"z":-700},"switches":[]},
       {"id":"ex-w2","name":"Pont de la rivière","faction":"shared","position":{"x":500,"y":2,"z":300},"switches":[]},

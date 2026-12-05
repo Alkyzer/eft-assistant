@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { convertJsonData, loadFromJson, JSON_BASE } from '../js/jsonsource.js';
 import { sanitizeData } from '../js/api.js';
 import { questState, mapScores, firNeeds, toBring, completeWithPrereqs, uncomplete } from '../js/quests.js';
-import { buildEndpoints } from './fixtures/json-endpoints.js';
+import { buildEndpoints, addCustomsLayers } from './fixtures/json-endpoints.js';
 
 const conv = () => convertJsonData(buildEndpoints());
 const task = (d, id) => d.tasks.find(t => t.id === id);
@@ -154,4 +154,70 @@ test('loadFromJson: optional dictionaries may fail, required parts may not', asy
   const d = await loadFromJson({ gameMode: 'regular', fetchFn: mk(['tasks_en', 'items_fr', 'traders_fr']) });
   assert.equal(task(d, '596a204686f774576d4c95de').trader.name, '54cb57776803fa99248b456e Nickname');
   await assert.rejects(loadFromJson({ gameMode: 'regular', fetchFn: mk(['maps']) }));
+});
+
+// ---- calques de carte (fixture réel json-customs-layers.json) ----------------------
+const layered = () => convertJsonData(addCustomsLayers(buildEndpoints())).maps.find(m => m.normalizedName === 'customs');
+
+test('json layers: locks with French key name, lock type and power', () => {
+  const m = layered();
+  assert.equal(m.locks.length, 3);
+  const cp = m.locks[0];
+  assert.deepEqual(cp, {
+    lockType: 'door', needsPower: false, position: { x: 577.73, y: 0.79, z: 4.09 },
+    key: { id: '5913915886f774123603c392', name: 'Clé du poste de contrôle militaire des douanes', shortName: 'Poste contrôle' },
+  });
+  assert.equal(m.locks[2].lockType, 'trunk');
+  assert.equal(m.locks[2].key.name, 'Clé des engins de chantier');
+});
+
+test('json layers: transits in French with destination map', () => {
+  const m = layered();
+  assert.deepEqual(m.transits[0], {
+    description: 'Transit vers la base militaire', map: { normalizedName: 'reserve' },
+    position: { x: 650.64, y: 1.59, z: 124.94 },
+  });
+  assert.deepEqual(m.transits[1].map, { normalizedName: 'factory' });
+});
+
+test('json layers: bosses (Reshala 60 %, French zones, positions, escort)', () => {
+  const m = layered();
+  const r = m.bosses[0];
+  assert.deepEqual(r.boss, { name: 'Reshala', normalizedName: 'reshala' });
+  assert.equal(r.spawnChance, 0.6);
+  assert.deepEqual(r.spawnLocations.map(l => l.name), ['Dortoirs', 'Nouvelle station-service', 'Forteresse']);
+  assert.equal(r.spawnLocations[0].chance, 0.33);
+  assert.deepEqual(r.spawnLocations[0].positions, []);
+  assert.equal(r.spawnLocations[2].positions.length, 2);
+  assert.deepEqual(r.escorts, [{
+    boss: { name: 'Garde de Reshala', normalizedName: 'reshala-guard' },
+    amount: [{ count: 2, chance: 0.25 }, { count: 3, chance: 0.25 }, { count: 4, chance: 0.5 }],
+  }]);
+  assert.deepEqual(m.bosses[1].boss, { name: 'Partisan', normalizedName: 'partisan' });
+  assert.deepEqual(m.bosses[1].spawnLocations, []);
+});
+
+test('json layers: hazards, levers and stationary weapons in French', () => {
+  const m = layered();
+  assert.deepEqual(m.hazards.map(x => [x.hazardType, x.name]),
+    [['minefield', 'Mine terrestre'], ['minefield', 'Mine terrestre'], ['sniper', 'Sniper']]);
+  assert.deepEqual(m.hazards[0].position, { x: 51.1, y: -8.6, z: 187.3 });
+  assert.deepEqual(m.switches.map(x => x.name), ["Interrupteur d'alimentation ZB-013"]);
+  assert.deepEqual(m.switches[0].position, { x: 352.230316, y: 2.61458874, z: -40.8052826 });
+  assert.deepEqual(m.stationaryWeapons.map(x => x.stationaryWeapon.shortName), ['NSV "Utyos"', 'AGS-30']);
+  assert.equal(m.stationaryWeapons[1].stationaryWeapon.name, 'Lance-grenades automatique AGS-30 30 x 29 mm');
+  assert.deepEqual(m.stationaryWeapons[1].position, { x: 192.51, y: 8.6, z: -100.2 });
+});
+
+test('json layers: missing dictionaries and maps without layers give empty arrays (RF5)', () => {
+  const ep = addCustomsLayers(buildEndpoints());
+  delete ep.maps.data.mobs;
+  delete ep.maps.data.stationaryWeapons;
+  ep.items_fr = { data: {} };
+  const m = convertJsonData(ep).maps.find(x => x.normalizedName === 'customs');
+  assert.equal(m.bosses[0].boss.name, 'Reshala'); // nom de mob traduit directement (maps_fr)
+  assert.equal(m.locks[0].key.name, '5913915886f774123603c392');
+  assert.equal(m.stationaryWeapons[1].stationaryWeapon.shortName, 'AGS-30');
+  const woods = convertJsonData(ep).maps.find(x => x.normalizedName === 'woods');
+  for (const k of ['locks', 'transits', 'bosses', 'hazards', 'switches', 'stationaryWeapons']) assert.deepEqual(woods[k], [], k);
 });

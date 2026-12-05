@@ -6,6 +6,7 @@
 import { readFileSync } from 'node:fs';
 
 export const sample = JSON.parse(readFileSync(new URL('./json-tarkov-dev-sample.json', import.meta.url), 'utf8'));
+export const customsLayers = JSON.parse(readFileSync(new URL('./json-customs-layers.json', import.meta.url), 'utf8'));
 
 export function buildEndpoints(src = sample) {
   const s = structuredClone(src); // chaque appel est indépendant (les tests modifient le résultat)
@@ -28,4 +29,23 @@ export function buildEndpoints(src = sample) {
     traders_en: { data: {} },
     items_fr: { data: s.items_fr },
   };
+}
+
+/**
+ * Ajoute aux points d'accès (buildEndpoints) les calques réels de Douanes de
+ * json-customs-layers.json : verrous, transits, boss (+ data.mobs), dangers, leviers,
+ * armes fixes (+ data.stationaryWeapons) et les traductions maps_fr / items_fr associées.
+ */
+export function addCustomsLayers(ep, fx = customsLayers) {
+  const f = structuredClone(fx);
+  const customs = ep.maps.data.maps[f.customs.id];
+  for (const k of ['locks', 'transits', 'bosses', 'hazards', 'stationaryWeapons', 'btrStops']) customs[k] = f.customs[k];
+  // Leviers des sorties (déjà dans l'échantillon) gardés, levier du fixture ajouté s'il manque.
+  const ids = new Set((customs.switches || []).map(s => s.id));
+  customs.switches = [...(customs.switches || []), ...f.customs.switches.filter(s => !ids.has(s.id))];
+  ep.maps.data.mobs = { ...ep.maps.data.mobs, ...f.mobs };
+  ep.maps.data.stationaryWeapons = { ...ep.maps.data.stationaryWeapons, ...f.stationaryWeaponsDict };
+  Object.assign(ep.maps_fr.data, f.maps_fr);
+  Object.assign(ep.items_fr.data, f.items_fr);
+  return ep;
 }

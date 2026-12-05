@@ -95,6 +95,137 @@ export function scopeCss(css, scope = '.eft-map-svg') {
     `${ws}${sel.split(',').map(s => s.trim()).filter(Boolean).map(s => `${scope} ${s}`).join(', ')} {`);
 }
 
+// ---- calques de raid (portes, transits, boss, dangers, leviers, armes fixes) ----------
+
+const NBSP = '\u00a0';
+const arr = x => (Array.isArray(x) ? x.filter(v => v != null) : []);
+const isPos = p => Boolean(p) && Number.isFinite(p.x) && Number.isFinite(p.z);
+
+/** 0,6 → « 60 % » (espace insécable). */
+export const pct = x => `${Math.round(Number(x) * 100)}${NBSP}%`;
+
+/** « Reshala · 60 % » */
+export const bossLabel = b => {
+  const name = b?.boss?.name ?? 'Boss';
+  return Number.isFinite(b?.spawnChance) ? `${name} · ${pct(b.spawnChance)}` : name;
+};
+
+/** « Escorte : 2 à 4 × Garde de Reshala » ; '' sans escorte. */
+export function escortLabel(b) {
+  const parts = arr(b?.escorts).filter(e => e.boss?.name).map(e => {
+    const counts = arr(e.amount).map(a => a.count).filter(Number.isFinite);
+    if (!counts.length) return e.boss.name;
+    const lo = Math.min(...counts), hi = Math.max(...counts);
+    return `${lo === hi ? lo : `${lo} à ${hi}`} × ${e.boss.name}`;
+  });
+  return parts.length ? `Escorte : ${parts.join(', ')}` : '';
+}
+
+const LOCK_TYPE = { door: 'porte', trunk: 'coffre' };
+export const lockTypeLabel = t => LOCK_TYPE[t] ?? 'serrure';
+
+const HAZARD_TYPE = { minefield: 'Champ de mines', sniper: 'Tireur embusqué' };
+export const hazardLabel = x => x?.name || HAZARD_TYPE[x?.hazardType] || 'Danger';
+
+const zoneLabel = l => (Number.isFinite(l?.chance) ? `${l.name} (${pct(l.chance)})` : String(l?.name ?? ''));
+const BOSS_PER_ZONE = 3;
+
+/**
+ * Éléments à placer sur la carte, par calque (seulement ceux qui ont une position).
+ * Tolère une carte absente, des tableaux null et des éléments incomplets (RF5).
+ * Boss : un marqueur par position connue, au plus 3 par zone ; GraphQL ne donne pas de
+ * position, les boss n'apparaissent alors que dans la liste du panneau (bossList).
+ */
+export function layerItems(mapData) {
+  const m = mapData || {};
+  const bosses = [];
+  for (const b of arr(m.bosses)) {
+    for (const l of arr(b.spawnLocations)) {
+      for (const p of arr(l.positions).filter(isPos).slice(0, BOSS_PER_ZONE)) {
+        bosses.push({ label: bossLabel(b), zone: zoneLabel(l), escort: escortLabel(b), position: p });
+      }
+    }
+  }
+  return {
+    transits: arr(m.transits).filter(x => isPos(x.position)).map(x => ({
+      description: x.description || 'Transit', toMap: x.map?.normalizedName ?? null, position: x.position,
+    })),
+    locks: arr(m.locks).filter(x => isPos(x.position)).map(x => ({
+      key: x.key?.name ? x.key : null, lockType: x.lockType, needsPower: Boolean(x.needsPower), position: x.position,
+    })),
+    bosses,
+    hazards: arr(m.hazards).filter(x => isPos(x.position)).map(x => ({
+      name: hazardLabel(x), hazardType: x.hazardType ?? null, position: x.position,
+    })),
+    switches: arr(m.switches).filter(x => isPos(x.position)).map(x => ({ name: x.name || 'Levier', position: x.position })),
+    weapons: arr(m.stationaryWeapons).filter(x => isPos(x.position)).map(x => ({
+      shortName: x.stationaryWeapon?.shortName || x.stationaryWeapon?.name || 'Arme fixe',
+      name: x.stationaryWeapon?.name || '', position: x.position,
+    })),
+  };
+}
+
+/** Boss de la carte pour le panneau (avec ou sans position connue). */
+export const bossList = mapData => arr(mapData?.bosses).map(b => ({
+  label: bossLabel(b),
+  zones: arr(b.spawnLocations).map(zoneLabel).filter(Boolean).join(', '),
+  escort: escortLabel(b),
+  placed: arr(b.spawnLocations).some(l => arr(l.positions).some(isPos)),
+}));
+
+/** Nombre d'éléments par calque (puces de légende). Boss : nombre de boss de la carte. */
+export function layerCounts(mapData) {
+  const it = layerItems(mapData);
+  const ex = arr(mapData?.extracts).filter(e => isPos(e.position));
+  const fac = f => ex.filter(e => e.faction === f).length;
+  return {
+    pmc: fac('pmc'), scav: fac('scav'), shared: fac('shared'),
+    transits: it.transits.length, locks: it.locks.length, bosses: arr(mapData?.bosses).length,
+    hazards: it.hazards.length, switches: it.switches.length, weapons: it.weapons.length,
+  };
+}
+
+// Calques : clé, libellé. Transits et portes affichés par défaut, les autres calques de raid non (RF5).
+export const LAYERS = [
+  ['pmc', 'Sorties PMC'], ['scav', 'Sorties Scav'], ['shared', 'Sorties partagées'],
+  ['transits', 'Transits'], ['locks', 'Portes verrouillées'],
+  ['quests', 'Objectifs de mes quêtes'],
+  ['bosses', 'Boss'], ['hazards', 'Dangers'], ['switches', 'Leviers'], ['weapons', 'Armes fixes'],
+  ['spawns', 'Spawns'],
+];
+export const DEFAULT_TOGGLES = Object.freeze({
+  pmc: true, scav: true, shared: true, transits: true, locks: true, quests: true,
+  bosses: false, hazards: false, switches: false, weapons: false, spawns: false,
+});
+const TOGGLES_KEY = 'eft-assistant:map-layers';
+
+/** Calques cochés mémorisés sur l'appareil ; valeurs inconnues ou illisibles → défauts. */
+export function loadToggles(storage) {
+  const out = { ...DEFAULT_TOGGLES };
+  try {
+    const saved = JSON.parse(storage?.getItem(TOGGLES_KEY) ?? 'null');
+    if (saved && typeof saved === 'object') {
+      for (const k of Object.keys(DEFAULT_TOGGLES)) if (typeof saved[k] === 'boolean') out[k] = saved[k];
+    }
+  } catch { /* stockage indisponible ou illisible */ }
+  return out;
+}
+
+export function saveToggles(storage, toggles) {
+  try { storage?.setItem(TOGGLES_KEY, JSON.stringify(toggles)); } catch { /* quota / navigation privée */ }
+}
+
+/**
+ * Vrai si `pos` n'est pas à l'étage affiché (marqueur estompé). Un calque `show` fait partie
+ * du fond (comme le rez-de-chaussée, `floor` null).
+ */
+export function offFloor(pos, cfg, floor) {
+  const layers = cfg?.layers || [];
+  if (!layers.length || !pos || !Number.isFinite(pos.y)) return false;
+  const base = name => (name == null || layers.find(l => l.name === name)?.show ? null : name);
+  return base(floorFor(pos.y, cfg, pos)) !== base(floor);
+}
+
 // ---- SVG ------------------------------------------------------------------------
 
 const svgCache = new Map(); // svgPath → Promise<string>
@@ -185,15 +316,16 @@ const popup = (...lines) => h('div', { class: 'pop' }, lines);
 
 // ---- vue -----------------------------------------------------------------------------
 
-// Calques cochés : gardés d'une visite à l'autre de l'onglet.
-const toggles = { pmc: true, scav: true, shared: true, quests: true, spawns: false };
-const LAYERS = [
-  ['pmc', 'Sorties PMC'], ['scav', 'Sorties Scav'], ['shared', 'Sorties partagées'],
-  ['quests', 'Objectifs de mes quêtes'], ['spawns', 'Spawns'],
-];
+// Calques cochés : mémorisés sur l'appareil (lus une fois, au premier affichage de l'onglet).
+let toggles = null;
 let handledPosition = null; // dernière position déjà centrée (évite de recentrer à chaque visite)
 
+function deviceStorage() {
+  try { return globalThis.localStorage; } catch { return undefined; }
+}
+
 export function render(root, ctxIn) {
+  toggles ??= loadToggles(deviceStorage());
   let ctx = ctxIn;
   let disposed = false;
   let mapsJson = null;
@@ -202,6 +334,7 @@ export function render(root, ctxIn) {
   let groups = {};
   let meMarker = null;
   const extractMarkers = new Map();
+  let floorMarkers = []; // [marker, position] des calques de raid, estompés hors de l'étage affiché
   const offs = [];
 
   // -- DOM
@@ -222,12 +355,24 @@ export function render(root, ctxIn) {
   const extractList = h('ul', { class: 'extract-list' });
   const extractCount = h('span', { class: 'count' });
 
-  const checks = LAYERS.map(([key, label]) => h('label', { class: `layer-toggle lt-${key}` },
+  const countEls = {};
+  const checks = LAYERS.map(([key, label]) => h('label', { class: `layer-toggle lt-${key}`, 'data-layer': key },
     h('input', {
       type: 'checkbox', 'data-focus-key': `layer-${key}`, checked: toggles[key],
-      onchange: e => { toggles[key] = e.target.checked; syncLayers(); },
+      onchange: e => {
+        toggles[key] = e.target.checked;
+        saveToggles(deviceStorage(), toggles);
+        if (key === 'bosses' && toggles.bosses && !bossPanel.hidden) bossPanel.open = true;
+        syncLayers();
+      },
     }),
-    h('span', { class: 'swatch', 'aria-hidden': 'true' }), label));
+    h('span', { class: 'swatch', 'aria-hidden': 'true' }),
+    h('span', { class: 'lt-label' }, label),
+    countEls[key] = h('span', { class: 'lt-count' })));
+  const bossItems = h('ul', { class: 'boss-list' });
+  const bossCount = h('span', { class: 'count' });
+  const bossPanel = h('details', { class: 'panel boss-panel', hidden: true },
+    h('summary', {}, h('h2', {}, 'Boss ', bossCount)), bossItems);
 
   const nameInput = h('input', {
     id: 'shot-name', type: 'text', autocomplete: 'off', spellcheck: 'false',
@@ -274,7 +419,8 @@ export function render(root, ctxIn) {
       h('aside', { class: 'map-side' },
         h('fieldset', { class: 'panel layers' }, h('legend', {}, 'Calques'), checks),
         h('section', { class: 'panel', 'aria-labelledby': 'extracts-title' },
-          h('h2', { id: 'extracts-title' }, 'Sorties ', extractCount), extractList))),
+          h('h2', { id: 'extracts-title' }, 'Sorties ', extractCount), extractList),
+        bossPanel)),
     fallback);
 
   const showStatus = s => { watchStatus.textContent = statusText(s); locateBtn.disabled = s === 'pending'; };
@@ -334,12 +480,22 @@ export function render(root, ctxIn) {
     floor = floorsOf(cfg).some(l => l.name === name) ? name : null;
     floorSelect.value = floor ?? '';
     applyFloor(svgEl, cfg, floor);
+    dimFloors();
+  }
+
+  function dimFloors() {
+    for (const [m, p] of floorMarkers) {
+      const o = offFloor(p, cfg, floor) ? 0.35 : 1;
+      m.setOpacity(o);
+      m.getTooltip()?.setOpacity(o * 0.9);
+    }
   }
 
   function teardownMap() {
     lmap?.remove();
     lmap = null; svgEl = null; meMarker = null; groups = {};
     extractMarkers.clear();
+    floorMarkers = [];
   }
 
   function mountMap(name) {
@@ -356,7 +512,10 @@ export function render(root, ctxIn) {
       mapWrap.replaceChildren(h('div', { class: 'map-empty muted' },
         name ? `Pas de carte interactive pour ${ctx.mapName(name)}.` : 'Aucune carte disponible.'));
       posInfo.textContent = '';
-      renderExtractList((ctx.data.maps || []).find(m => m.normalizedName === name));
+      const mapData = (ctx.data.maps || []).find(m => m.normalizedName === name);
+      renderExtractList(mapData);
+      renderBossList(mapData);
+      renderCounts(mapData, 0, 0);
       return;
     }
     const bounds = boundsFor(cfg);
@@ -401,6 +560,7 @@ export function render(root, ctxIn) {
     groups = Object.fromEntries(LAYERS.map(([k]) => [k, L.layerGroup()]));
     groups.me = L.layerGroup().addTo(lmap);
     extractMarkers.clear();
+    floorMarkers = [];
     meMarker = null;
     const mapData = (ctx.data.maps || []).find(m => m.normalizedName === curName);
 
@@ -416,24 +576,90 @@ export function render(root, ctxIn) {
       extractMarkers.set(e.id ?? e.name, m);
     }
 
-    for (const z of questZones(ctx.data.tasks, curName, ctx.progress, ctx.tasksById)) {
+    const zones = questZones(ctx.data.tasks, curName, ctx.progress, ctx.tasksById);
+    for (const z of zones) {
       L.marker(toLatLng(z.position), { icon: dotIcon(L, 'mk-quest', 26), title: z.task.name, alt: z.task.name })
         .bindTooltip(h('span', {}, z.task.name), { permanent: true, direction: 'right', offset: [10, 0], className: 'quest-label' })
         .bindPopup(popup(h('strong', {}, z.task.name), h('span', {}, z.objective.description || '')))
         .addTo(groups.quests);
     }
 
+    let spawnCount = 0;
     for (const s of mapData?.spawns || []) {
       if (!s.position || (s.categories && !s.categories.includes('player'))) continue;
+      spawnCount++;
       const sides = (s.sides || []).map(x => (x === 'pmc' ? 'PMC' : x === 'scav' ? 'Scav' : 'tous')).join(', ');
       L.circleMarker(toLatLng(s.position), { radius: 5, className: 'spawn', weight: 1 })
         .bindPopup(popup(h('strong', {}, 'Spawn'), sides ? h('span', {}, sides) : null))
         .addTo(groups.spawns);
     }
 
+    buildRaidLayers(mapData);
+    dimFloors();
     syncLayers();
     renderExtractList(mapData);
+    renderBossList(mapData);
+    renderCounts(mapData, zones.length, spawnCount);
     drawMe();
+  }
+
+  /** Calques de raid : petits marqueurs CSS, sans texte permanent sauf les transits. */
+  function buildRaidLayers(mapData) {
+    const it = layerItems(mapData);
+    const add = (layer, pos, cls, size, title, content) => {
+      const m = L.marker(toLatLng(pos), { icon: dotIcon(L, cls, size), title, alt: title, riseOnHover: true })
+        .bindPopup(content).addTo(groups[layer]);
+      floorMarkers.push([m, pos]);
+      return m;
+    };
+    for (const t of it.transits) {
+      add('transits', t.position, 'mk-transit', 26, t.description, popup(
+        h('strong', {}, t.description),
+        t.toMap ? h('span', {}, `Vers : ${ctx.mapName(t.toMap)}`) : null))
+        .bindTooltip(h('span', {}, t.description), { permanent: true, direction: 'right', offset: [8, 0], className: 'transit-label' });
+    }
+    for (const k of it.locks) {
+      const name = k.key?.name ?? 'Clé inconnue';
+      add('locks', k.position, `mk-lock mk-lock-${k.lockType === 'trunk' ? 'trunk' : 'door'}`, 22, name, popup(
+        h('strong', {}, name),
+        h('span', {}, `Verrou : ${lockTypeLabel(k.lockType)}`),
+        k.needsPower ? h('span', { class: 'pop-warn' }, 'Nécessite le courant') : null));
+    }
+    for (const b of it.bosses) {
+      add('bosses', b.position, 'mk-boss', 26, b.label, popup(
+        h('strong', {}, b.label), h('span', {}, b.zone), b.escort ? h('span', {}, b.escort) : null));
+    }
+    for (const x of it.hazards) {
+      add('hazards', x.position, `mk-hazard mk-hz-${x.hazardType === 'sniper' ? 'sniper' : 'mine'}`, 22, x.name,
+        popup(h('strong', {}, x.name)));
+    }
+    for (const x of it.switches) {
+      add('switches', x.position, 'mk-switch', 22, x.name, popup(h('strong', {}, x.name), h('span', {}, 'Levier')));
+    }
+    for (const w of it.weapons) {
+      add('weapons', w.position, 'mk-weapon', 22, w.shortName, popup(
+        h('strong', {}, w.shortName), w.name && w.name !== w.shortName ? h('span', {}, w.name) : null));
+    }
+  }
+
+  function renderCounts(mapData, questCount, spawnCount) {
+    const c = { ...layerCounts(mapData), quests: questCount, spawns: spawnCount };
+    for (const [key] of LAYERS) {
+      const n = c[key] ?? 0;
+      countEls[key].textContent = String(n);
+      countEls[key].closest('.layer-toggle').classList.toggle('empty', n === 0);
+    }
+  }
+
+  function renderBossList(mapData) {
+    const list = bossList(mapData);
+    bossPanel.hidden = list.length === 0;
+    bossCount.textContent = list.length ? `(${list.length})` : '';
+    bossItems.replaceChildren(...list.map(b => h('li', { class: 'boss-item' },
+      h('span', { class: 'ex-name' }, b.label),
+      b.zones ? h('span', { class: 'ex-cond small' }, b.zones) : null,
+      b.escort ? h('span', { class: 'ex-cond small' }, b.escort) : null,
+      b.placed ? null : h('span', { class: 'ex-cond small muted' }, 'Position non connue sur la carte'))));
   }
 
   function syncLayers() {

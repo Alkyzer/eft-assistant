@@ -37,8 +37,13 @@ function mapsFragment(gameMode) {
   return `maps(lang: fr, gameMode: ${gameMode}) {
     id name normalizedName
     extracts { id name faction position { x y z } switches { name } transferItem { count item { id name shortName } } }
-    transits { description position { x y z } }
+    transits { description map { normalizedName } position { x y z } }
     spawns { position { x y z } sides categories }
+    locks { lockType key { id name shortName } needsPower position { x y z } }
+    bosses { boss { name normalizedName } spawnChance spawnLocations { name chance } escorts { boss { name normalizedName } amount { count chance } } }
+    hazards { hazardType name position { x y z } }
+    switches { name position { x y z } }
+    stationaryWeapons { stationaryWeapon { name shortName } position { x y z } }
   }`;
 }
 
@@ -134,7 +139,9 @@ export async function loadData({
     ...(cache.source ? { source: cache.source } : {}),
   });
   // Cache v1 sans id de marchand (fidélité par id) : rafraîchi, mais gardé en secours hors ligne.
-  const oldShape = cache && cache.tasks.some(t => t.trader && !t.trader.id);
+  // Cache sans calques de raid (avant `locks`) : rafraîchi de même.
+  const oldShape = cache && (cache.tasks.some(t => t.trader && !t.trader.id)
+    || (cache.maps || []).some(m => !('locks' in m)));
   if (cache && !oldShape && now - cache.fetchedAt < TTL_MS) return fromCache(false);
   try {
     const { tasks, maps, partial, source } = await fetchFresh({ gameMode, fetchFn, timeoutMs, jsonTimeoutMs, jsonLoader });

@@ -25,7 +25,7 @@ function okFetch(body, calls = []) {
   return f;
 }
 const cached = (fetchedAt, gameMode = 'regular') =>
-  JSON.stringify({ tasks: [{ id: 'c', name: 'c' }], maps: [{ id: 'cm', normalizedName: 'cm' }], fetchedAt, gameMode });
+  JSON.stringify({ tasks: [{ id: 'c', name: 'c' }], maps: [{ id: 'cm', normalizedName: 'cm', locks: [] }], fetchedAt, gameMode });
 
 test('queries: balanced braces, lang fr and gameMode', () => {
   for (const q of [TASKS_QUERY('regular'), MAPS_QUERY('pve')]) {
@@ -292,6 +292,18 @@ test('dataLabel mentions the JSON source', async () => {
 test('v1 cache without trader ids is refreshed even when fresh, and still used offline', async () => {
   const old = JSON.stringify({ tasks: [{ id: 'c', name: 'c', trader: { name: 'Prapor' } }], maps: [], fetchedAt: NOW - 1000, gameMode: 'regular' });
   const fetchFn = okFetch({ data: { tasks: [{ id: 'n', name: 'n', trader: { id: 'P', name: 'Prapor' } }], maps: [] } });
+  const r = await loadData({ gameMode: 'regular', fetchFn, storage: makeStorage({ [key('regular')]: old }), now: NOW });
+  assert.equal(fetchFn.calls.length, 1);
+  assert.equal(r.tasks[0].id, 'n');
+  const down = async () => { throw new TypeError('Failed to fetch'); };
+  const off = await loadData({ gameMode: 'regular', fetchFn: down, jsonLoader: down, storage: makeStorage({ [key('regular')]: old }), now: NOW });
+  assert.equal(off.tasks[0].id, 'c');
+  assert.equal(off.stale, true);
+});
+
+test('cache without raid map layers (no locks) is refreshed even when fresh, and still used offline', async () => {
+  const old = JSON.stringify({ tasks: [{ id: 'c', name: 'c' }], maps: [{ id: 'cm', normalizedName: 'cm' }], fetchedAt: NOW - 1000, gameMode: 'regular' });
+  const fetchFn = okFetch({ data: { tasks: [{ id: 'n', name: 'n' }], maps: [{ id: 'cm', normalizedName: 'cm', locks: [] }] } });
   const r = await loadData({ gameMode: 'regular', fetchFn, storage: makeStorage({ [key('regular')]: old }), now: NOW });
   assert.equal(fetchFn.calls.length, 1);
   assert.equal(r.tasks[0].id, 'n');
