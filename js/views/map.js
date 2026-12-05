@@ -23,8 +23,22 @@ const SVG_FALLBACK = 'https://raw.githubusercontent.com/the-hideout/tarkov-dev-s
 const FACTION_LABEL = { pmc: 'PMC', scav: 'Scav', shared: 'Partagée' };
 export const factionLabel = f => FACTION_LABEL[f] ?? String(f ?? '');
 
-/** Conditions d'une sortie, d'après ses `switches`. */
-export const extractConditions = e => (e.switches || []).map(s => `Levier : ${s.name}`);
+// Devises (ids tarkov.dev) : montant affiché avec son symbole.
+const CURRENCY = { '5449016a4bdc2d6f028b456f': '₽', '5696686a4bdc2da3298b456a': '$', '569668774bdc2da2298b4568': '€' };
+const fmtCount = n => Number(n).toLocaleString('fr-FR').replace(/\u202f/g, '\u00a0');
+
+/** « 50 000 ₽ » pour une devise, sinon « 2 × Bouteille de vodka ». */
+export function paymentLabel(t) {
+  if (!t?.item) return '';
+  const sym = CURRENCY[t.item.id];
+  return sym ? `${fmtCount(t.count)} ${sym}` : `${fmtCount(t.count)} × ${t.item.name}`;
+}
+
+/** Conditions d'une sortie : leviers (`switches`) et paiement (`transferItem`). */
+export const extractConditions = e => [
+  ...(e.switches || []).filter(s => s?.name).map(s => `Levier : ${s.name}`),
+  ...(e.transferItem?.item ? [`Paiement : ${paymentLabel(e.transferItem)}`] : []),
+];
 
 export const sortedExtracts = extracts =>
   [...(extracts || [])].sort((a, b) => String(a.name).localeCompare(String(b.name), 'fr'));

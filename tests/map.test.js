@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  factionLabel, extractConditions, sortedExtracts, floorLabel, scaledBounds,
+  factionLabel, extractConditions, paymentLabel, sortedExtracts, floorLabel, scaledBounds,
   interactiveMaps, questZones, screenAngle, scopeCss,
 } from '../js/views/map.js';
 import {
@@ -103,4 +103,21 @@ test('I5: a shot goes to the open map (setOpenMap) before the hook or API order'
   setOpenMap(undefined); // ignoré : garde la dernière carte
   assert.equal(getOpenMap(), 'customs');
   assert.equal(shown.length, 2);
+});
+
+test('I6: extract payment is shown with the currency or the item', () => {
+  const rub = { id: '5449016a4bdc2d6f028b456f', name: 'Roubles' };
+  assert.equal(paymentLabel({ count: 50000, item: rub }), '50\u00a0000 ₽');
+  assert.equal(paymentLabel({ count: 1, item: { id: 'x', name: 'Bouteille de vodka' } }), '1 × Bouteille de vodka');
+  assert.equal(paymentLabel(null), '');
+  assert.deepEqual(extractConditions({ switches: [{ name: 'Levier' }], transferItem: { count: 5000, item: rub } }),
+    ['Levier : Levier', 'Paiement : 5\u00a0000 ₽']);
+  assert.deepEqual(extractConditions({ switches: null, transferItem: null }), []);
+  const crossroads = demo.maps.find(m => m.normalizedName === 'customs').extracts.find(e => e.id === 'ex-c2');
+  assert.deepEqual(extractConditions(crossroads), ['Paiement : 5\u00a0000 ₽']);
+});
+
+test('I6: maps query asks for the extract payment', async () => {
+  const { MAPS_QUERY } = await import('../js/api.js');
+  assert.match(MAPS_QUERY('regular'), /transferItem \{ count item \{ id name/);
 });

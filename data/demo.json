@@ -24,7 +24,7 @@
   "maps": [
     {"id":"map-customs","name":"Customs","normalizedName":"customs","extracts":[
       {"id":"ex-c1","name":"Passage de la ZB-1011","faction":"pmc","position":{"x":-300,"y":4,"z":-200},"switches":[]},
-      {"id":"ex-c2","name":"Pont de Crossroads","faction":"shared","position":{"x":600,"y":3,"z":150},"switches":[]},
+      {"id":"ex-c2","name":"Pont de Crossroads","faction":"shared","position":{"x":600,"y":3,"z":150},"switches":[],"transferItem":{"count":5000,"item":{"id":"5449016a4bdc2d6f028b456f","name":"Roubles","shortName":"RUB"}}},
       {"id":"ex-c3","name":"Trou dans la clôture","faction":"scav","position":{"x":50,"y":2,"z":-250},"switches":[{"name":"Interrupteur du générateur"}]}
     ],"spawns":[]},
     {"id":"map-woods","name":"Bois","normalizedName":"woods","extracts":[

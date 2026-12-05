@@ -32,7 +32,7 @@ function tasksFragment(gameMode) {
 function mapsFragment(gameMode) {
   return `maps(lang: fr, gameMode: ${gameMode}) {
     id name normalizedName
-    extracts { id name faction position { x y z } switches { name } }
+    extracts { id name faction position { x y z } switches { name } transferItem { count item { id name shortName } } }
     transits { description position { x y z } }
     spawns { position { x y z } sides categories }
   }`;
