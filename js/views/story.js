@@ -4,7 +4,7 @@
  * ctx.story = { chapters (js/story.js storyChapters), fr (data/story-fr.json ou null) }.
  */
 import { h } from '../dom.js';
-import { chapterProgress, chapterStates, chapterText, closedObjectives, objectiveText, toggleObjective } from '../story.js';
+import { chapterProgress, chapterStates, chapterText, choiceObjectives, closedObjectives, objectiveText, toggleObjective } from '../story.js';
 
 const STATE_LABEL = { done: 'Terminé', available: 'Disponible', locked: 'Verrouillé' };
 const safeUrl = u => (typeof u === 'string' && /^https:\/\/[^\s]+$/i.test(u) ? u : null);
@@ -15,7 +15,7 @@ const ui = { open: new Map() };
 const vo = t => (t?.vo ? h('span', { class: 'tag vo', title: 'Texte en version originale (non traduit)' }, '(VO)') : null);
 const txt = t => [t.text, t.vo ? ' ' : null, vo(t)];
 
-function objectiveItem(o, chapter, { done, closed }, ctx) {
+function objectiveItem(o, chapter, { done, closed, choices }, ctx) {
   const t = objectiveText(ctx.story.fr, o);
   const checked = done.has(o.id);
   const isClosed = closed.has(o.id);
@@ -26,14 +26,15 @@ function objectiveItem(o, chapter, { done, closed }, ctx) {
       onchange: () => {
         const next = toggleObjective(ctx.progress, chapter, o.id);
         if (next === ctx.progress) return;
+        const n = closedObjectives(chapter, new Set(next.story)).size - closed.size;
         ctx.setProgress(next);
-        if (!checked && o.mutuallyExclusiveWith?.length) ctx.toast('Choix exclusif : l\'autre option est fermée');
+        if (n > 0) ctx.toast(n > 1 ? `Choix exclusif : ${n} objectifs fermés` : 'Choix exclusif : l\'autre option est fermée');
       },
     }),
     h('label', { for: id },
       h('span', { class: 'obj-text' }, txt(t)),
       o.type === 'optional' ? h('span', { class: 'tag' }, 'facultatif') : null,
-      o.mutuallyExclusiveWith?.length ? h('span', { class: 'tag excl' }, 'Choix exclusif') : null,
+      choices.has(o.id) ? h('span', { class: 'tag excl' }, 'Choix exclusif') : null,
       o.endingId ? h('span', { class: 'tag ending' }, 'Mène à une fin') : null,
       isClosed ? h('span', { class: 'tag closed' }, 'fermé') : null,
       t.note ? h('span', { class: 'obj-note muted small' }, txt(t.note)) : null));
@@ -43,6 +44,7 @@ function chapterCard(c, st, ctx, done) {
   const t = chapterText(ctx.story.fr, c);
   const prog = chapterProgress(c, done);
   const closed = closedObjectives(c, done);
+  const choices = choiceObjectives(c);
   const open = ui.open.has(c.id) ? ui.open.get(c.id) : st.state === 'available';
   const wiki = safeUrl(c.wikiLink);
   const objectives = [...c.objectives.filter(o => o.type === 'main'), ...c.objectives.filter(o => o.type !== 'main')];
@@ -70,7 +72,7 @@ function chapterCard(c, st, ctx, done) {
       : null,
     t.notes ? h('p', { class: 'note small' }, txt(t.notes)) : null,
     t.rewards ? h('p', { class: 'small rewards' }, h('span', { class: 'muted' }, 'Récompenses : '), txt(t.rewards)) : null,
-    h('ul', { class: 'story-objectives' }, objectives.map(o => objectiveItem(o, c, { done, closed }, ctx))),
+    h('ul', { class: 'story-objectives' }, objectives.map(o => objectiveItem(o, c, { done, closed, choices }, ctx))),
     wiki ? h('div', { class: 'actions' }, h('a', { class: 'btn ghost', href: wiki, target: '_blank', rel: 'noopener' }, 'Wiki ↗')) : null));
 }
 

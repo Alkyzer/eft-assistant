@@ -4,8 +4,9 @@
  * - Un chapitre est `done` quand tous ses objectifs principaux ouverts sont cochés ;
  *   `available` quand tous ses chapitres requis (`chapterRequirements`) sont `done` (ou s'il n'en a pas) ;
  *   `locked` sinon (`missing` : noms des chapitres requis non terminés).
- * - Choix exclusifs (`mutuallyExclusiveWith`) : cocher un objectif « ferme » les autres ;
- *   un objectif fermé ne peut pas être coché et ne compte pas comme manquant. Décocher le rouvre.
+ * - Choix exclusifs (`mutuallyExclusiveWith`, complétés par la table BRANCHES) : un objectif est
+ *   « fermé » quand l'un de ses déclencheurs est coché ; un objectif fermé ne peut pas être coché
+ *   et ne compte pas comme manquant. Décocher le déclencheur le rouvre.
  * - Textes : français de data/story-fr.json, sinon anglais de l'overlay marqué VO
  *   (l'overlay peut être plus récent que la traduction).
  * Progression : `progress.story` = ids des objectifs cochés.
@@ -46,17 +47,68 @@ export function storyChapters(overlay) {
     .sort((a, b) => a.order - b.order);
 }
 
-/** Objectifs fermés : non cochés, avec un objectif exclusif coché. */
+const T = n => `the-ticket-main-${n}`;
+const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => T(a + i));
+const ACCEPT = T(12);   // Route Kerman → fins Sauveur / Déchu
+const REFUSE = T(13);   // Route du refus → fins Survivant / Débiteur
+const SURVIVOR = T(25);
+const FALLEN = T(23);
+
+/**
+ * Embranchements absents des données de l'overlay : objectif → objectifs dont l'un, coché, le ferme.
+ * Établie d'après les notes des objectifs de data/overlay.json (vérifiée par les tests) ;
+ * les ids inconnus (overlay plus récent) sont ignorés.
+ */
+export const BRANCHES = (() => {
+  const b = {};
+  const add = (ids, triggers) => { for (const id of ids) b[id] = [...(b[id] || []), ...triggers]; };
+  // Falling Skies : remettre la mallette blindée à Prapor ↔ la garder.
+  add(['679cdee4ce3a208fee0ad65b'], ['690177dcaaed5ef80cdcd1ef']);
+  add(['690177dcaaed5ef80cdcd1ef'], ['679cdee4ce3a208fee0ad65b']);
+  // Blue Fire : remettre le fragment de l'objet 1156 au Mécano ↔ le garder.
+  add(['67dc00dfbb13159031c752a6'], ['690014682dda730f8911daf0']);
+  add(['690014682dda730f8911daf0'], ['67dc00dfbb13159031c752a6']);
+  // The Ticket : route Kerman (14–21) et fins Sauveur/Déchu (22, 23) fermées par le refus ;
+  add([...range(14, 21), T(22), T(23)], [REFUSE]);
+  // route du refus (24), fins Survivant/Débiteur (25, 26) et route Débiteur (27–30) fermées par l'acceptation ;
+  add([T(24), T(25), T(26), ...range(27, 30)], [ACCEPT]);
+  // route Débiteur aussi fermée par la fin Survivant ;
+  add(range(27, 30), [SURVIVOR]);
+  // preuves facultatives pour la fin Sauveur, fermées par le refus ou la fin Déchu.
+  add(['the-ticket-opt-11', 'the-ticket-opt-12', 'the-ticket-opt-13'], [REFUSE, FALLEN]);
+  // T(31) (entrée du Terminal) reste commun à toutes les routes.
+  return b;
+})();
+
+/** Objectifs dont le cochage en ferme d'autres (badge « Choix exclusif »). */
+export function choiceObjectives(chapter) {
+  const ids = new Set(chapter.objectives.map(o => o.id));
+  const out = new Set();
+  for (const o of chapter.objectives) {
+    if (o.mutuallyExclusiveWith?.some(id => ids.has(id))) out.add(o.id);
+    for (const t of BRANCHES[o.id] || []) if (ids.has(t)) out.add(t);
+  }
+  return out;
+}
+
+/** Objectifs fermés : non cochés, avec un déclencheur (exclusif ou embranchement) coché. */
 export function closedObjectives(chapter, done) {
+  const ids = new Set(chapter.objectives.map(o => o.id));
   const closed = new Set();
   for (const o of chapter.objectives) {
     if (done.has(o.id)) continue;
-    const others = new Set(o.mutuallyExclusiveWith || []);
+    const triggers = new Set([...(o.mutuallyExclusiveWith || []), ...(BRANCHES[o.id] || [])]);
     // Exclusivité symétrique même si un seul côté la déclare.
-    for (const p of chapter.objectives) if (p.mutuallyExclusiveWith?.includes(o.id)) others.add(p.id);
-    if ([...others].some(id => done.has(id))) closed.add(o.id);
+    for (const p of chapter.objectives) if (p.mutuallyExclusiveWith?.includes(o.id)) triggers.add(p.id);
+    if ([...triggers].some(id => ids.has(id) && done.has(id))) closed.add(o.id);
   }
   return closed;
+}
+
+/** Chapitres de l'overlay en vigueur, à défaut ceux de la copie embarquée. */
+export function activeChapters(active, fallback) {
+  const c = storyChapters(active);
+  return c.length ? c : storyChapters(fallback);
 }
 
 /** Objectifs principaux ouverts cochés / à faire. */

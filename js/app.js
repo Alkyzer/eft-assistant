@@ -34,7 +34,7 @@ import * as raid from './views/raid.js';
 import * as map from './views/map.js';
 import * as quests from './views/quests.js';
 import * as story from './views/story.js';
-import { loadStoryFr, storyChapters } from './story.js';
+import { activeChapters, loadStoryFr } from './story.js';
 import * as fir from './views/fir.js';
 import * as settings from './views/settings.js';
 
@@ -54,6 +54,7 @@ const $ = id => document.getElementById(id);
 const state = {
   raw: null,       // données telles que chargées (avant corrections communautaires)
   overlay: null,   // corrections communautaires en vigueur (copie embarquée, puis en ligne si plus récente)
+  vendoredOverlay: null, // copie embarquée des corrections (repli pour les chapitres d'histoire)
   storyFr: null,   // traduction des chapitres d'histoire (null : textes anglais marqués VO)
   data: null,
   tasksById: new Map(),
@@ -87,6 +88,7 @@ const storyTranslation = () => (storyFr ||= loadStoryFr());
 async function fetchData(gameMode) {
   const [raw, overlay, fr] = await Promise.all([fetchRaw(gameMode), vendoredOverlay(), storyTranslation()]);
   state.storyFr = fr;
+  state.vendoredOverlay = overlay; // repli des chapitres d'histoire si l'overlay en ligne n'en a pas
   if (isNewerOverlay(overlay, state.overlay)) state.overlay = overlay;
   return raw;
 }
@@ -143,7 +145,7 @@ function ctx() {
     mapName: n => state.mapNames.get(n) ?? n ?? '',
     dataLabel: dataLabel(state.data),
     toast,
-    story: { chapters: storyChapters(state.overlay), fr: state.storyFr },
+    story: { chapters: activeChapters(state.overlay, state.vendoredOverlay), fr: state.storyFr },
   };
 }
 

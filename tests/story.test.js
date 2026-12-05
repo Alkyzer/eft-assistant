@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   storyChapters, closedObjectives, chapterProgress, chapterStates, toggleObjective, objectiveText, chapterText, loadStoryFr,
+  BRANCHES, choiceObjectives, activeChapters,
 } from '../js/story.js';
 
 const overlay = JSON.parse(readFileSync(new URL('../data/overlay.json', import.meta.url), 'utf8'));
@@ -138,4 +139,110 @@ test('loadStoryFr : null si la traduction est injoignable ou invalide', async ()
   assert.equal(await loadStoryFr({ fetchFn: async () => ({ ok: false }) }), null);
   assert.equal(await loadStoryFr({ fetchFn: async () => ({ ok: true, json: async () => [] }) }), null);
   assert.deepEqual(await loadStoryFr({ fetchFn: async () => ({ ok: true, json: async () => fr }) }), fr);
+});
+
+// Embranchements (table BRANCHES) sur les données réelles.
+const real = storyChapters(overlay);
+const chap = id => real.find(c => c.id === id);
+/** Coche tout ce qui est possible dans l'ordre, en commençant par `choices` ; renvoie l'état du chapitre. */
+function playThrough(chapterId, choices, base = []) {
+  const c = chap(chapterId);
+  let p = prog([...base]);
+  for (const id of choices) {
+    const next = toggleObjective(p, c, id);
+    assert.notEqual(next, p, `${id} cochable`);
+    p = next;
+  }
+  for (const o of c.objectives) if (o.type === 'main' && !p.story.includes(o.id)) p = toggleObjective(p, c, o.id);
+  return { p, state: chapterStates(real, new Set(p.story)).get(chapterId).state, closed: closedObjectives(c, new Set(p.story)) };
+}
+const mainIds = id => chap(id).objectives.filter(o => o.type === 'main').map(o => o.id);
+
+test('BRANCHES : chaque id (clé et déclencheur) existe dans data/overlay.json, dans le même chapitre', () => {
+  const chapterOf = new Map(real.flatMap(c => c.objectives.map(o => [o.id, c.id])));
+  for (const [id, triggers] of Object.entries(BRANCHES)) {
+    assert.ok(chapterOf.has(id), id);
+    for (const t of triggers) assert.equal(chapterOf.get(t), chapterOf.get(id), `${id} ← ${t}`);
+  }
+});
+
+test('BRANCHES : groupes de The Ticket conformes aux notes de l\'overlay', () => {
+  const t = chap('the-ticket').objectives;
+  const by = re => t.filter(o => re.test(o.notes || '')).map(o => o.id);
+  const accept = by(/^Kerman Route — leads/)[0];
+  const refuse = by(/^Refuse Route — leads/)[0];
+  const survivor = t.find(o => o.endingId === 'survivor').id;
+  const fallen = t.find(o => o.endingId === 'fallen').id;
+  for (const id of [...by(/^Kerman Route$|^Kerman Route — 24/), ...t.filter(o => ['savior', 'fallen'].includes(o.endingId) && o.type === 'main').map(o => o.id)]) {
+    assert.ok(BRANCHES[id]?.includes(refuse), `${id} fermé par le refus`);
+  }
+  for (const id of [...by(/^Refuse Route$/), ...t.filter(o => ['survivor', 'debtor'].includes(o.endingId)).map(o => o.id), ...by(/^Debtor Route$/)]) {
+    assert.ok(BRANCHES[id]?.includes(accept), `${id} fermé par l'acceptation`);
+  }
+  for (const id of by(/^Debtor Route$/)) assert.ok(BRANCHES[id].includes(survivor), `${id} fermé par Survivant`);
+  for (const id of t.filter(o => o.type === 'optional' && o.endingId === 'savior').map(o => o.id)) {
+    assert.ok(BRANCHES[id].includes(refuse) && BRANCHES[id].includes(fallen), id);
+  }
+  const last = t.filter(o => o.type === 'main').at(-1);
+  assert.equal(BRANCHES[last.id], undefined, 'objectif final commun');
+});
+
+test('Falling Skies : terminé par l\'une ou l\'autre branche (mallette remise / gardée) → The Ticket débloqué', () => {
+  const tour = mainIds('tour');
+  const pair = ['679cdee4ce3a208fee0ad65b', '690177dcaaed5ef80cdcd1ef'];
+  for (const pick of pair) {
+    const other = pair.find(x => x !== pick);
+    const r = playThrough('falling-skies', [pick], tour);
+    assert.equal(r.state, 'done', pick);
+    assert.ok(r.closed.has(other) && !r.p.story.includes(other), `${other} fermé`);
+    assert.equal(chapterStates(real, new Set(r.p.story)).get('the-ticket').state, 'available');
+  }
+});
+
+test('Blue Fire : terminé par l\'une ou l\'autre branche (fragment remis / gardé)', () => {
+  const pair = ['67dc00dfbb13159031c752a6', '690014682dda730f8911daf0'];
+  for (const pick of pair) {
+    const other = pair.find(x => x !== pick);
+    const r = playThrough('blue-fire', [pick]);
+    assert.equal(r.state, 'done', pick);
+    assert.ok(r.closed.has(other) && !r.p.story.includes(other), `${other} fermé`);
+  }
+});
+
+test('The Ticket : terminé via chacune des 4 fins', () => {
+  const base = [...mainIds('tour'), ...mainIds('falling-skies').filter(id => id !== '690177dcaaed5ef80cdcd1ef')];
+  const T = n => `the-ticket-main-${n}`;
+  const routes = {
+    savior: [T(12), T(22)], fallen: [T(12), T(23)], survivor: [T(13), T(25)], debtor: [T(13), T(26)],
+  };
+  for (const [ending, choices] of Object.entries(routes)) {
+    const r = playThrough('the-ticket', choices, base);
+    assert.equal(r.state, 'done', ending);
+    assert.ok(!r.closed.has(T(31)) && r.p.story.includes(T(31)), 'objectif final ouvert');
+    // Une seule fin atteinte : les trois autres sont fermées.
+    const endings = [22, 23, 25, 26].map(T).filter(id => r.p.story.includes(id));
+    assert.deepEqual(endings, [choices[1]], ending);
+  }
+  // Survivant ferme la route Débiteur ; Kerman ferme toute la route du refus.
+  const c = chap('the-ticket');
+  assert.ok(closedObjectives(c, new Set([T(13), T(25)])).has(T(27)));
+  assert.deepEqual([...closedObjectives(c, new Set([T(12)]))].sort(), [T(13), T(24), T(25), T(26), T(27), T(28), T(29), T(30)].sort());
+});
+
+test('choiceObjectives : déclencheurs d\'embranchement et exclusifs de l\'overlay', () => {
+  assert.deepEqual([...choiceObjectives(chap('falling-skies'))].sort(), ['679cdee4ce3a208fee0ad65b', '690177dcaaed5ef80cdcd1ef']);
+  assert.deepEqual([...choiceObjectives(chap('the-ticket'))].sort(), [12, 13, 22, 23, 25, 26].map(n => `the-ticket-main-${n}`).sort());
+});
+
+test('ids inconnus de la table ignorés (overlay modifié)', () => {
+  const c = storyChapters({ storyChapters: [{ id: 'falling-skies', objectives: [{ id: '679cdee4ce3a208fee0ad65b', type: 'main' }] }] })[0];
+  assert.equal(closedObjectives(c, new Set(['690177dcaaed5ef80cdcd1ef'])).size, 0);
+  assert.deepEqual(chapterProgress(c, new Set(['679cdee4ce3a208fee0ad65b'])), { done: 1, total: 1 });
+});
+
+test('activeChapters : repli sur les chapitres embarqués si l\'overlay en vigueur n\'en a pas', () => {
+  const remote = { tasks: {}, $meta: { generated: 'later' } };
+  assert.equal(activeChapters(remote, overlay).length, 10);
+  assert.deepEqual(activeChapters({ storyChapters: { a: A } }, overlay).map(c => c.id), ['a']);
+  assert.deepEqual(activeChapters(null, null), []);
 });
