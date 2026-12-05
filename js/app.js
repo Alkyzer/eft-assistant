@@ -27,7 +27,7 @@ import { loadProgress, saveProgress } from './progress.js';
 import { loadData, sanitizeData } from './api.js';
 import { dataLabel } from './dom.js';
 import { createViewHost } from './lifecycle.js';
-import { initLocator } from './locator.js';
+import { initLocator, setOpenMap, submitName } from './locator.js';
 import * as raid from './views/raid.js';
 import * as map from './views/map.js';
 import * as quests from './views/quests.js';
@@ -126,6 +126,7 @@ function render() {
 
 function go(hash, params) {
   if (params) state.params = { ...state.params, ...params };
+  if (params?.map) setOpenMap(params.map);
   const target = VIEWS[hash] ? hash : DEFAULT_TAB;
   if (location.hash === target) render();
   else location.hash = target;
@@ -178,5 +179,19 @@ initLocator({
   mapNames: () => (state.data?.maps || []).map(m => m.normalizedName),
   // Une capture reçue ouvre la carte, quel que soit l'onglet affiché.
   show: (map, position) => { if (state.data) go('#carte', { map, position }); },
+});
+// Capture déposée n'importe où sur la page : jamais de navigation vers l'image (la
+// surveillance du dossier serait perdue) ; le nom est placé comme depuis la zone de dépôt.
+const isTextField = t => t instanceof Element && t.closest('input, textarea, [contenteditable]');
+window.addEventListener('dragover', e => {
+  if (e.dataTransfer?.types?.includes('Files') || !isTextField(e.target)) e.preventDefault();
+});
+window.addEventListener('drop', e => {
+  const hasFile = Boolean(e.dataTransfer?.files?.length);
+  if (e.defaultPrevented) return; // déjà traité (zone de dépôt de l'onglet Carte)
+  if (!hasFile && isTextField(e.target)) return; // texte déposé dans un champ : comportement normal
+  e.preventDefault();
+  const name = hasFile ? e.dataTransfer.files[0].name : e.dataTransfer?.getData('text/plain');
+  if (name && state.data) submitName(name);
 });
 boot();

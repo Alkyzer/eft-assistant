@@ -4,14 +4,22 @@
 // works identically in the browser (fetch + JSON) and in Node tests (fs + JSON.parse).
 
 /**
- * Interactive config of a map.
+ * Interactive config of a map. Variants listed in a config's `altMaps`
+ * (night-factory, ground-zero-21, the-lab-dark…) resolve to their parent's config.
  * @param {string} normalizedName e.g. 'customs'
  * @param {Array} mapsJson parsed data/maps.json
  * @returns {object|null} first entry of `.maps` with projection === 'interactive'
  */
 export function mapConfig(normalizedName, mapsJson) {
+  if (!normalizedName) return null;
+  const interactive = x => x?.maps?.find(c => c.projection === 'interactive') ?? null;
   const m = mapsJson.find(x => x.normalizedName === normalizedName);
-  return m?.maps?.find(c => c.projection === 'interactive') ?? null;
+  if (interactive(m)) return interactive(m);
+  for (const x of mapsJson) {
+    const c = interactive(x);
+    if (c?.altMaps?.includes(normalizedName)) return c;
+  }
+  return null;
 }
 
 /** Game position {x,z} -> [lat, lng] (the CRS does the rest). */

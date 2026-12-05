@@ -5,7 +5,10 @@ import {
   factionLabel, extractConditions, sortedExtracts, floorLabel, scaledBounds,
   interactiveMaps, questZones, screenAngle, scopeCss,
 } from '../js/views/map.js';
-import { resolveShot, shotTime, baseName, MSG_OFF_MAP, MSG_UNRECOGNIZED } from '../js/locator.js';
+import {
+  resolveShot, shotTime, baseName, MSG_OFF_MAP, MSG_UNRECOGNIZED,
+  initLocator, loadMapsJson, setOpenMap, getOpenMap, submitName,
+} from '../js/locator.js';
 import { parseScreenshotName } from '../js/screenshot.js';
 
 const maps = JSON.parse(readFileSync(new URL('../data/maps.json', import.meta.url), 'utf8'));
@@ -84,4 +87,20 @@ test('shotTime et baseName', () => {
   assert.equal(shotTime({ date: null }, new Date(2026, 0, 1, 7, 5)), '07:05');
   assert.equal(baseName('C:\\Users\\a\\Documents\\Escape from Tarkov\\Screenshots\\x.png'), 'x.png');
   assert.equal(baseName('  "/home/a/y.png" '), 'y.png');
+});
+
+test('I5: a shot goes to the open map (setOpenMap) before the hook or API order', async () => {
+  await loadMapsJson(async () => ({ ok: true, json: async () => maps }));
+  const shown = [];
+  initLocator({ toast: () => {}, currentMap: () => undefined, mapNames: () => ['customs', 'woods'], show: (m, p) => shown.push([m, p]) });
+  const both = '2026-12-05[10-12]_100.0, 2.0, -100.0_0.0, 0.0, 0.0, 1.0_1.0 (0).png';
+  setOpenMap('woods');
+  assert.equal(getOpenMap(), 'woods');
+  const pos = await submitName(both);
+  assert.equal(pos.map, 'woods');
+  setOpenMap('customs');
+  assert.equal((await submitName(both)).map, 'customs');
+  setOpenMap(undefined); // ignoré : garde la dernière carte
+  assert.equal(getOpenMap(), 'customs');
+  assert.equal(shown.length, 2);
 });

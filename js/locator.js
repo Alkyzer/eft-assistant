@@ -4,7 +4,8 @@
  * - Un seul `FolderWatcher` pour tout le site : le bouton « Me localiser » de la carte et
  *   le bouton « Dossier de captures » des réglages appellent `startWatch()`.
  * - `submitShot` / `submitName` : capture reçue (dossier, dépôt de fichier, nom collé) →
- *   carte trouvée par `findMap` (carte ouverte d'abord) → `hooks.show(map, position)`.
+ *   carte trouvée par `findMap` (carte ouverte d'abord : `setOpenMap`, publiée par l'onglet
+ *   Carte et par tout choix de carte) → `hooks.show(map, position)`.
  *   Nom illisible → « Nom de capture non reconnu » (RF1) ; hors de toutes les cartes →
  *   « Position hors carte » (RF2), sans marqueur.
  * Importable sous Node : rien n'est touché dans le navigateur avant `initLocator`.
@@ -60,6 +61,13 @@ export const baseName = s => String(s ?? '').trim().replace(/^"|"$/g, '').split(
 
 let hooks = null;
 let watcher = null;
+let openMap = null; // dernière carte affichée ou choisie : essayée en premier (I5)
+
+/** Carte ouverte (onglet Carte, ou carte choisie ailleurs) : prioritaire pour placer une capture. */
+export function setOpenMap(name) {
+  if (name) openMap = name;
+}
+export const getOpenMap = () => openMap;
 let status = 'unsupported'; // 'unsupported' | 'inactive' | 'pending' | 'active'
 const listeners = new Set();
 
@@ -124,7 +132,7 @@ export async function submitShot(parsed, name) {
     hooks.toast('Calage des cartes indisponible');
     return null;
   }
-  const r = resolveShot(parsed, hooks.currentMap(), hooks.mapNames(), mapsJson);
+  const r = resolveShot(parsed, openMap ?? hooks.currentMap(), hooks.mapNames(), mapsJson);
   if (r.error) {
     hooks.toast(r.error);
     return null;

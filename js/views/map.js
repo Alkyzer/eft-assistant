@@ -10,10 +10,10 @@
  * Chaînes de données : uniquement `textContent` / éléments DOM (jamais de HTML construit).
  */
 import { h } from '../dom.js';
-import { mapConfig, boundsFor, crsFor, floorFor, toLatLng } from '../geo.js';
+import { mapConfig, boundsFor, crsFor, floorFor, toLatLng, findMap } from '../geo.js';
 import { questState } from '../quests.js';
 import { isWatchSupported } from '../screenshot.js';
-import { loadMapsJson, startWatch, submitName, getStatus, onStatus, statusText } from '../locator.js';
+import { loadMapsJson, startWatch, submitName, getStatus, onStatus, statusText, setOpenMap } from '../locator.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const SVG_FALLBACK = 'https://raw.githubusercontent.com/the-hideout/tarkov-dev-svg-maps/main/';
@@ -193,7 +193,7 @@ export function render(root, ctxIn) {
   // -- DOM
   const mapSelect = h('select', {
     id: 'map-select', 'data-focus-key': 'map-select',
-    onchange: e => ctx.go('#carte', { map: e.target.value }),
+    onchange: e => pickMap(e.target.value),
   });
   const floorSelect = h('select', {
     id: 'floor-select', 'data-focus-key': 'floor-select',
@@ -282,9 +282,22 @@ export function render(root, ctxIn) {
   // -- carte
   function targetMap() {
     const opts = interactiveMaps(ctx.data.maps, mapsJson);
+    // Carte demandée sans calage interactif : message « Pas de carte interactive » (mountMap),
+    // jamais Customs à sa place.
     const wanted = ctx.params.map || curName;
-    if (wanted && (opts.some(o => o.id === wanted) || mapConfig(wanted, mapsJson))) return wanted;
+    if (wanted) return wanted;
     return opts.find(o => o.id === 'customs')?.id ?? opts[0]?.id ?? null;
+  }
+
+  /**
+   * Choix d'une carte dans le sélecteur. Si la dernière capture a été placée sur une autre
+   * carte et que ses coordonnées tiennent dans celle-ci, le marqueur la suit (correction
+   * d'une carte mal devinée) ; sinon il reste sur sa carte.
+   */
+  function pickMap(name) {
+    const p = ctx.params.position;
+    const moved = p && p.map !== name && mapsJson && findMap(p, [name], mapsJson) === name;
+    ctx.go('#carte', moved ? { map: name, position: { ...p, map: name } } : { map: name });
   }
 
   function fillMapSelect(current) {
@@ -318,6 +331,7 @@ export function render(root, ctxIn) {
   function mountMap(name) {
     teardownMap();
     curName = name;
+    setOpenMap(name);
     cfg = name ? mapConfig(name, mapsJson) : null;
     floor = defaultFloor(cfg);
     fillMapSelect(name);
@@ -449,7 +463,7 @@ export function render(root, ctxIn) {
     meMarker = null;
     const p = ctx.params.position;
     if (!lmap || !p || p.map !== curName) {
-      posInfo.textContent = '';
+      posInfo.textContent = lmap && p ? `Dernière position (${p.time}) sur ${ctx.mapName(p.map)}.` : '';
       return;
     }
     const ll = toLatLng(p);
@@ -461,7 +475,8 @@ export function render(root, ctxIn) {
       zIndexOffset: 1000, title: 'Moi', alt: 'Moi', keyboard: true,
     }).bindPopup(popup(h('strong', {}, 'Moi'), h('span', {}, `Capture de ${p.time}`))).addTo(groups.me);
     const fl = floorFor(p.y, cfg, p);
-    posInfo.textContent = `Position du ${p.time}${fl ? ` — ${floorLabel(fl)}` : ''}`;
+    posInfo.textContent = `Position du ${p.time}${fl ? ` — ${floorLabel(fl)}` : ''}. `
+      + `Carte : ${ctx.mapName(curName)} — pas la bonne ? Choisis-la ci-dessus.`;
   }
 
   function applyPosition() {

@@ -76,3 +76,11 @@ test('crsFor builds Transformation and rotating projection', () => {
   const u = crs.projection.unproject({ lat: -1, lng: 0 });
   near(u.lat, 1); near(u.lng, 0);
 });
+
+test('M4: alt maps resolve to their parent interactive config', () => {
+  assert.equal(mapConfig('night-factory', maps), mapConfig('factory', maps));
+  assert.equal(mapConfig('ground-zero-21', maps), mapConfig('ground-zero', maps));
+  assert.equal(mapConfig('the-lab-dark', maps), mapConfig('the-lab', maps));
+  assert.ok(mapConfig('night-factory', maps).bounds);
+  assert.equal(mapConfig(undefined, maps), null);
+});
