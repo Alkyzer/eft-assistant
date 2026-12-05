@@ -86,3 +86,41 @@ test('toBring lists keys and non-FIR items', () => {
   assert.deepEqual(toBring([get('t-key'), get('t-c')]).sort(), ['Clé du bureau du directeur', 'Détecteur de mouvement MR-43']);
   assert.deepEqual(toBring([get('t-fir1')]), []);
 });
+
+const fir = (id, over = {}) => ({
+  id, name: id, minPlayerLevel: 1, factionName: 'Any', taskRequirements: [], map: null,
+  objectives: [{ id: id + 'o', type: 'giveItem', optional: false, count: 1, foundInRaid: true, maps: [], items: [{ id: 'i-' + id, name: 'Objet ' + id, shortName: id }] }],
+  ...over,
+});
+
+test('exclusive task counts for its map', () => {
+  const y = { id: 'y', name: 'Y', minPlayerLevel: 1, factionName: 'Any', taskRequirements: [], objectives: [] };
+  const x = { id: 'x', name: 'X', minPlayerLevel: 1, factionName: 'Any', map: { normalizedName: 'woods' },
+    taskRequirements: [{ task: { id: 'y', name: 'Y' }, status: ['failed'] }],
+    objectives: [{ id: 'xo', type: 'shoot', optional: false, maps: [{ normalizedName: 'woods' }] }] };
+  const all = [x, y];
+  const res = mapScores(all, prog(), new Map(all.map(t => [t.id, t])));
+  assert.equal(res[0].map, 'woods');
+  assert.deepEqual(res[0].tasks.map(t => t.id), ['x']);
+});
+
+test('exclusive task FIR item is urgent', () => {
+  const y = fir('y');
+  const x = fir('x', { taskRequirements: [{ task: { id: 'y', name: 'Y' }, status: ['failed'] }] });
+  const closed = firNeeds([x, y], prog({}, ['y']));
+  assert.equal(closed[0].urgent, false); // x fermée (y faite) : listée mais pas urgente
+  const res2 = firNeeds([x], prog());
+  assert.equal(res2[0].urgent, true);
+});
+
+test('BEAR-only FIR item absent for USEC player', () => {
+  const b = fir('b', { factionName: 'BEAR' });
+  assert.equal(firNeeds([b], prog({ faction: 'USEC' })).length, 0);
+  assert.equal(firNeeds([b], prog({ faction: 'BEAR' })).length, 1);
+});
+
+test('optional FIR objective is ignored', () => {
+  const t = fir('o');
+  t.objectives[0].optional = true;
+  assert.equal(firNeeds([t], prog()).length, 0);
+});

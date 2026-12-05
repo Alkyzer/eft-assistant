@@ -74,6 +74,8 @@ const objectiveMaps = (task, o) => {
   return task.map?.normalizedName ? [task.map.normalizedName] : [];
 };
 
+const isActionable = state => state === 'available' || state === 'exclusive';
+
 export function mapScores(tasks, progress, tasksById) {
   const byMap = new Map();
   const unlocks = new Map(); // id → nombre de quêtes dont il est prérequis direct
@@ -83,7 +85,7 @@ export function mapScores(tasks, progress, tasksById) {
     }
   }
   for (const t of tasks) {
-    if (questState(t, progress, tasksById).state !== 'available') continue;
+    if (!isActionable(questState(t, progress, tasksById).state)) continue;
     const objs = (t.objectives || []).filter(o => !o.optional);
     const perMap = new Map();
     for (const o of objs) {
@@ -108,9 +110,10 @@ export function firNeeds(tasks, progress) {
   const acc = new Map();
   for (const t of tasks) {
     if (done.has(t.id)) continue;
-    const available = questState(t, progress, byId).state === 'available';
+    if (t.factionName && t.factionName !== 'Any' && t.factionName !== progress.settings.faction) continue;
+    const available = isActionable(questState(t, progress, byId).state);
     for (const o of t.objectives || []) {
-      if (o.foundInRaid !== true) continue;
+      if (o.foundInRaid !== true || o.optional) continue;
       for (const item of o.items || []) {
         const e = acc.get(item.id) || { item, count: 0, tasks: [], urgent: false };
         e.count += o.count ?? 1;
