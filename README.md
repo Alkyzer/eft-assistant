@@ -16,11 +16,14 @@ La progression est stockée dans le navigateur (localStorage), rien n'est envoy�
 
 ## Me localiser
 
-1. En jeu, au spawn, appuie sur **Impr. écran** (touche de capture par défaut).
-2. Sur PC, dans Chrome ou Edge, clique sur « Me localiser » et choisis le dossier `Documents\Escape from Tarkov\Screenshots`. Le navigateur peut redemander l'autorisation une fois par session.
-3. Seuls les **noms** des fichiers sont lus (ils contiennent la position) ; rien d'autre du jeu n'est lu.
+1. Avant le raid, ouvre l'onglet **Carte** sur la carte du raid : une capture est d'abord placée sur la carte ouverte (plusieurs cartes partagent les mêmes coordonnées). Si elle atterrit sur la mauvaise carte, choisis la bonne dans la liste : le marqueur la suit.
+2. En jeu, au spawn, appuie sur **Impr. écran** (touche de capture par défaut).
+3. Sur PC, dans Chrome ou Edge, clique sur « Me localiser » et choisis le dossier `Documents\Escape from Tarkov\Screenshots`. Le navigateur peut redemander l'autorisation une fois par session.
+4. Seuls les **noms** des fichiers sont lus (ils contiennent la position) ; rien d'autre du jeu n'est lu.
 
-Autres navigateurs ou téléphone : dépose une capture d'écran sur la page ou colle son nom de fichier.
+Autres navigateurs (PC) : glisse une capture d'écran n'importe où sur la page, ou ouvre « Placer une capture à la main » dans l'onglet Carte pour la choisir ou coller son nom de fichier.
+
+Téléphone : les captures sont sur le PC, donc colle le nom du fichier dans « Placer une capture à la main » (onglet Carte).
 
 ## Données
 
@@ -43,7 +46,11 @@ Site statique sans build.
   - `js/views/` : raid, carte, quêtes, FIR, réglages
   - `data/` : cartes et jeu de données de démo
   - `tests/` : tests `node --test`
-- Déploiement : push sur `main` ; GitHub Pages sert la racine de la branche.
+- Déploiement (GitHub Pages) :
+  1. le dépôt doit être **public** (Pages gratuit) ;
+  2. fusionner le travail dans `main` ;
+  3. Settings → Pages → Source « Deploy from a branch », branche `main`, dossier `/ (root)` ;
+  4. ensuite, chaque push sur `main` republie le site (quelques minutes).
 
 ## Crédits
 
